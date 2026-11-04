@@ -94,20 +94,13 @@ export default function DialogUpdate({
     
     return (
         <Dialog data-theme={theme} open={openToggle?.status} onClose={handleSetOpenToggle}>
-            {/* Backdrop transparan dengan efek blur halus */}
             <DialogBackdrop className="fixed inset-0 z-50 bg-black/40" />
-            
-            {/* DialogPanel dibiarkan polos untuk tata letak dasar */}
-            <DialogPanel className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border p-6 shadow-2xl transition-all sm:w-full sm:p-8 bg-base-100 text-base-content border-base-200">
-                
-                {/* PEMBUNGKUS UTAMA DAISYUI: Menggunakan nilai dinamis dari Local Storage */}
+            <DialogPanel data-theme={theme} className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 p-6 shadow-2xl transition-all sm:w-full sm:p-8">
                 <div className="w-full h-full bg-base-100 text-base-content">
-                
-                {/* Tombol Tutup Modern */}
                 <button 
                     type="button"
                     onClick={handleSetOpenToggle} 
-                    className="absolute right-4 top-4 rounded-md p-1.5 opacity-70 hover:opacity-100 hover:bg-base-200 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="absolute right-4 top-4 rounded-full p-1.5 btn btn-circle btn-neutral btn-xs"
                 >
                     <X size={18} />
                 </button>
@@ -130,7 +123,7 @@ export default function DialogUpdate({
                         className={`btn btn-sm ${showInput?.email ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                         onClick={() => setShowInput((p) => ({...p, email: !showInput?.email}))}
                         >
-                        <span>{showInput?.email ? '✕ Cancel' : '✎ Set Email'}</span>
+                        <span>{showInput?.email ? 'Cancel' : 'Set Email'}</span>
                         </button>
                         {showInput?.email && (
                         <div className="flex flex-col gap-1.5 animate-fadeIn">
@@ -145,7 +138,7 @@ export default function DialogUpdate({
                             required 
                             autoComplete='email'
                             defaultValue={openToggle?.data?.email}
-                            className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/10"
+                            className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                             />
                         </div>
                         )}
@@ -158,7 +151,7 @@ export default function DialogUpdate({
                         className={`btn btn-sm ${showInput?.name ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                         onClick={() => setShowInput((p) => ({...p, name: !showInput?.name}))}
                         >
-                        <span>{showInput?.name ? '✕ Cancel' : '✎ Set Name'}</span>
+                        <span>{showInput?.name ? 'Cancel' : 'Set Name'}</span>
                         </button>
                         {showInput?.name && (
                         <div className="flex flex-col gap-1.5">
@@ -173,7 +166,7 @@ export default function DialogUpdate({
                             required 
                             autoComplete='username'
                             defaultValue={openToggle?.data?.name}
-                            className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/10"
+                            className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                             />
                         </div>
                         )}
@@ -187,7 +180,7 @@ export default function DialogUpdate({
                             className={`btn btn-sm ${showInput?.role ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                             onClick={() => setShowInput((p) => ({...p, role: !showInput?.role}))}
                         >
-                            <span>{showInput?.role ? '✕ Cancel' : '✎ Set Position'}</span>
+                            <span>{showInput?.role ? 'Cancel' : 'Set Position'}</span>
                         </button>
                         {showInput?.role && (
                             <div className="flex flex-col gap-1.5">
@@ -198,7 +191,7 @@ export default function DialogUpdate({
                                 name="role" 
                                 id="role" 
                                 defaultValue={openToggle?.data?.role}
-                                className="select select-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/10"
+                                className="select border-2 select-bordered border-black dark:border-white w-full h-10 px-3 text-sm outline-none"
                             >
                                 <option value="petugas" className="bg-base-100 text-base-content">Petugas</option>
                                 <option value="users" className="bg-base-100 text-base-content">Siswa</option>
@@ -215,7 +208,7 @@ export default function DialogUpdate({
                         className={`btn btn-sm ${showInput?.avatar ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                         onClick={() => setShowInput((p) => ({...p, avatar: !showInput?.avatar}))}
                         >
-                        <span>{showInput?.avatar ? '✕ Cancel' : '✎ Set Avatar'}</span>
+                        <span>{showInput?.avatar ? 'Cancel' : 'Set Avatar'}</span>
                         </button>
                         {showInput?.avatar && (
                         <div className="flex flex-col gap-1.5">
@@ -227,7 +220,7 @@ export default function DialogUpdate({
                             name="avatar" 
                             id="avatar" 
                             onChange={handlePreviewAvatar}
-                            className="file-input file-input-bordered file-input-primary w-full text-sm h-10 cursor-pointer" 
+                            className="file-input file-input-neutral w-full shadow-none border-2 border-black dark:border-white file:bg-black dark:file:bg-white  file:text-white dark:file:text-black h-10 cursor-pointer outline-none" 
                             />
                             <div className="mt-2 overflow-hidden rounded-lg border border-base-300 shadow-inner bg-base-200">
                             {avatar ? (
@@ -247,7 +240,7 @@ export default function DialogUpdate({
                         className={`btn btn-sm ${showInput?.password ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                         onClick={() => setShowInput((p) => ({...p, password: !showInput?.password}))}
                         >
-                        <span>{showInput?.password ? '✕ Cancel' : '✎ Set Password'}</span>
+                        <span>{showInput?.password ? 'Cancel' : 'Set Password'}</span>
                         </button>
                         {showInput?.password && (
                         <div className="flex flex-col gap-1.5">
@@ -262,7 +255,7 @@ export default function DialogUpdate({
                             required 
                             autoComplete='new-password'
                             onChange={handlePasswordChange}
-                            className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/10"
+                            className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                             />
                         </div>
                         )}
@@ -271,7 +264,7 @@ export default function DialogUpdate({
                     {/* Tombol Submit Utama */}
                     <button 
                         type="submit" 
-                        className="btn btn-primary w-full h-10 mt-4 inline-flex items-center justify-center rounded-lg text-sm font-medium shadow transition-colors"
+                        className="btn btn-neutral w-full h-10 mt-2 inline-flex items-center justify-center rounded-lg text-sm font-medium shadow"
                     >
                         Save Changes
                     </button>

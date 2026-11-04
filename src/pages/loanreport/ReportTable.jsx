@@ -11,6 +11,8 @@ export default function ReportTable({ reports, loading }) {
                 <tr className="bg-slate-300 dark:bg-gray-800 text-black dark:text-white text-xs uppercase font-semibold border-b border-gray-200">
                 <th className="p-4">ID Transaksi</th>
                 <th className="p-4">Nama Peminjam</th>
+                <th className="p-4">Kelas</th>
+                <th className="p-4">Jurusan</th>
                 <th className="p-4">Judul Buku</th>
                 <th className="p-4">Tgl Pinjam</th>
                 <th className="p-4">Batas Kembali</th>
@@ -24,6 +26,8 @@ export default function ReportTable({ reports, loading }) {
                 <tr key={index} className="hover:bg-gray-50 dark:hover:bg-gray-700 transition">
                     <td className="p-4 font-mono font-medium">{row.id}</td>
                     <td className="p-4 font-medium">{row.memberName}</td>
+                    <td className="p-4 font-medium">{row?.class}</td>
+                    <td className="p-4 font-medium">{row?.major}</td>
                     <td className="p-4 max-w-xs truncate">{row.bookTitle}</td>
                     <td className="p-4">{row.loanDate}</td>
                     <td className="p-4">{row.dueDate}</td>

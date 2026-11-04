@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle, HeartCrack } from 'lucide-react';
 import { getDaysOverdue } from '@/constants/getDaysOverdue';
 import { pb } from '@/utils/pocketbase';
 import Swal from 'sweetalert2';
@@ -46,17 +46,20 @@ export default function FineCalculator({ isLate, bookCondition, loanDetailData }
   }, [bookCondition, isLate, daysOverdue]);
 
   return (
-    <div className={`p-4 rounded-xl border flex flex-col md:flex-row justify-between items-start md:items-center gap-4 transition-colors ${
-      hasFine 
-        ? 'bg-rose-50 border-rose-200 text-rose-900 dark:bg-rose-950/20 dark:border-rose-900/60 dark:text-rose-200' 
-        : 'bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-emerald-950/20 dark:border-emerald-900/60 dark:text-emerald-200'
+    <div className={`p-4 rounded-xl border-2 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 transition-colors 
+      ${bookCondition === 'good' ? 
+        'border-emerald-200 text-emerald-900 dark:border-emerald-900/60 dark:text-emerald-200' : bookCondition === 'damaged' ?
+        'border-amber-500 text-amber-900 dark:border-amber-900/60 dark:text-amber-200' : 
+        'border-rose-500 text-rose-900 dark:border-rose-900/60 dark:text-rose-200'
     }`}>
       <div>
         <div className="flex items-center gap-2 text-sm font-bold">
-          {hasFine ? (
-            <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400" />
-          ) : (
+          {bookCondition === 'good' ? (
             <CheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+          ) : bookCondition === 'damaged' ? (
+            <HeartCrack className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+          ) : (
+            <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400" />
           )}
           <span>
             {isLate ? `Status: TERLAMBAT ${daysOverdue} HARI` : 'Status: TEPAT WAKTU'}
@@ -70,7 +73,7 @@ export default function FineCalculator({ isLate, bookCondition, loanDetailData }
       </div>
       <div className="text-left md:text-right w-full md:w-auto">
         <span className="text-xs uppercase font-bold opacity-60 dark:opacity-70 block">Total Denda</span>
-        <span className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">Rp {(totalBiaya).toLocaleString('id-ID')}</span>
+        <span className="text-2xl font-black tracking-tight">Rp {(totalBiaya).toLocaleString('id-ID')}</span>
       </div>
     </div>
   );

@@ -70,7 +70,7 @@ export default function GenreReport() {
             onClick={fetchGenreStatistics}
             className="btn btn-outline btn-sm"
             >
-                🔄 Refresh Data
+                Refresh Data
             </button>
         </div>
 

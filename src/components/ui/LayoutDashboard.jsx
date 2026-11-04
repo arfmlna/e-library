@@ -22,8 +22,10 @@ export default function LayoutDashboard({
                 <header className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b pb-5">
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-                    {icon}
-                    <span className="capitalize">Manajemen {title}</span>
+                        <div className="border-2 p-1 rounded-sm">
+                            {icon}
+                        </div>
+                        <span className="capitalize">Manajemen {title}</span>
                     </h1>
                     <p className="text-sm mt-1 text-base-content/70">{subtitle}</p>
                 </div>

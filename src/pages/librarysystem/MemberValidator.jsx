@@ -58,19 +58,19 @@ export default function MemberValidator({ memberId, setMemberId }) {
             ID Anggota
           </label>
           <div className="relative">
-            <User className="absolute left-3 top-3 w-4 h-4 text-slate-400 dark:text-gray-500" />
+            <User className="absolute left-3 top-3 w-4 h-4" />
             <input
               type="text"
               name="memberInput"
               placeholder="Ketik nama atau ID anggota..."
               onChange={handleInputChange}
               defaultValue={keyword}
-              className="w-full pl-9 pr-4 py-2.5 text-sm border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:border-indigo-600 dark:focus:border-indigo-500 transition-colors placeholder-slate-400 dark:placeholder-gray-500"
+              className="w-full pl-9 pr-4 py-2.5 text-sm border-2 rounded-lg focus:outline-none placeholder:text-black dark:placeholder:text-white transition-colors"
             />
           </div>
         </div>
         <button 
-          className="w-full bg-slate-100 hover:bg-slate-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-slate-700 dark:text-gray-200 font-medium text-sm py-2.5 px-4 rounded-lg border border-slate-300 dark:border-gray-700 flex justify-center items-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full btn btn-neutral hover:scale-[1.01] active:scale-[0.99] font-medium text-sm rounded-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed normal-case"
           type="submit"
           disabled={isFetching}
         >
@@ -79,17 +79,17 @@ export default function MemberValidator({ memberId, setMemberId }) {
       </form>
 
       {keyword && isSuccess && members && members.length > 0 && (
-        <div className="absolute z-10 w-full md:w-[66%] bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-800 rounded-lg shadow-lg max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-gray-800">
+        <div className="absolute z-10 w-full md:w-[66%] bg-black dark:bg-white text-white dark:text-black border border-neutral-800 dark:border-neutral-200 rounded-lg shadow-lg max-h-48 overflow-y-auto divide-y divide-neutral-900 dark:divide-neutral-100">
           {members.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => handleSelectMember(item)}
-              className="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-gray-800 flex justify-between items-center transition-colors text-slate-900 dark:text-white"
+              className="w-full text-left px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-gray-800 flex justify-between items-center transition-colors text-white dark:text-black hover:text-black dark:hover:text-white"
             >
               <div>
                 <p className="font-medium">{item.name || "Tanpa Nama"}</p>
-                <p className="text-xs text-slate-500 dark:text-gray-400">ID: {item.id}</p>
+                <p className="text-xs">ID: {item.id}</p>
               </div>
               <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded 
                 ${item.status === 'verified' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' 
@@ -104,10 +104,9 @@ export default function MemberValidator({ memberId, setMemberId }) {
       )}
 
       {keyword && isSuccess && members && members.length === 0 && (
-        <div className="p-3 bg-red-50 border border-red-200 dark:bg-red-950/20 dark:border-red-900/60 rounded-lg text-xs text-red-800 dark:text-red-300 flex items-center gap-2">
-          <X className="w-4 h-4 text-red-600 dark:text-red-400" />
-          <span>Tidak ada anggota yang cocok dengan kata kunci "{keyword}"</span>
-        </div>
+        <span className="text-xs text-red-500 dark:text-red-600 block p-1">
+          Tidak ada anggota yang cocok dengan kata kunci "{keyword}"
+        </span>
       )}
 
       {selectedMember && (

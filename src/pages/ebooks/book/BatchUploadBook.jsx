@@ -122,8 +122,8 @@ export default function BatchZipUploadBook({ refreshData, setOpenToggle, show, s
 
     return (
         <Dialog open={show} onClose={() => setShow(false)}>
-            <DialogBackdrop className="fixed inset-0 z-50 bg-white/50 dark:bg-black/50" />
-            <DialogPanel data-theme={theme} className="fixed bg-white dark:bg-gray-800 left-1/2 top-1/2 z-50 w-[92%] md:w-4xl -translate-x-1/2 -translate-y-1/2 rounded-xl border border-base-content/10 p-5 md:p-6 shadow-2xl">
+            <DialogBackdrop className="fixed inset-0 z-50 bg-black/50" />
+            <DialogPanel data-theme={theme} className="fixed left-1/2 top-1/2 z-50 w-[92%] md:w-4xl -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 p-5 md:p-6 shadow-2xl">
                 <div className="flex justify-end w-full">
                     <button className="btn btn-circle btn-neutral btn-sm"
                     onClick={() => setShow(false)}>
@@ -134,7 +134,7 @@ export default function BatchZipUploadBook({ refreshData, setOpenToggle, show, s
                     <DialogTitle className="text-xl font-bold tracking-tight">Upload Batch Books</DialogTitle>
                 </DialogHeader>
                 <div className="overflow-x-auto overflow-y-auto rounded-lg border border-base-content/5 custom-scrollbar flex flex-col gap-6 p-2">
-                    <p className="text-xs text-base-content/60">
+                    <p className="border-2 p-2 rounded-sm shadow-sm text-sm">
                         Pilih file bungkusan <strong>.zip</strong> berisi file Excel beserta file lampirannya untuk memuat pratinjau data.
                     </p>
                     
@@ -145,12 +145,12 @@ export default function BatchZipUploadBook({ refreshData, setOpenToggle, show, s
                             accept=".zip" 
                             onChange={handleFileChange}
                             disabled={isProcessing}
-                            className="file-input file-input-bordered file-input-primary w-full max-w-xs" 
+                            className="file-input file-input-neutral w-full max-w-xs shadow-none border-2 border-black dark:border-white file:bg-black dark:file:bg-white  file:text-white dark:file:text-black" 
                         />
                         <button 
                             type="submit" 
                             disabled={isProcessing || excelData.length === 0} 
-                            className="btn btn-primary w-full sm:w-auto"
+                            className="px-3 py-2 text-[13px] font-semibold border-2 rounded-sm border-black dark:border-white"
                         >
                             {isProcessing ? "Menyimpan..." : `Simpan ${excelData.length > 0 ? excelData.length : ""} Buku`}
                         </button>

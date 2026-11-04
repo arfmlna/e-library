@@ -69,7 +69,7 @@ export default function TopMembersReport() {
         {/* HEADER */}
         <div className="flex justify-between items-center mb-6">
             <div>
-            <h1 className="text-2xl font-bold">🏆 Laporan Anggota Paling Aktif (Top Reader)</h1>
+            <h1 className="text-2xl font-bold">Laporan Anggota Paling Aktif (Top Reader)</h1>
             <p className="text-sm">Daftar siswa pembaca terbaik untuk acuan pemberian penghargaan berkala.</p>
             </div>
 

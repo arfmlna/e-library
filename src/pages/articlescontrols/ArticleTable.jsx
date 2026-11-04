@@ -42,12 +42,12 @@ export default function ArticleTable({ data, loading, onEdit, onDelete }) {
                                 e.stopPropagation()
                                 onEdit(article)
                             }} 
-                            className="btn btn-warning btn-xs text-white">Edit</button>
+                            className="btn btn-outline border-2 btn-warning btn-xs">Edit</button>
                             <button onClick={(e) => {
                                 e.stopPropagation()
                                 onDelete(article.id)
                             }} 
-                            className="btn btn-error btn-xs text-white">Hapus</button>
+                            className="btn btn-outline border-2 btn-error btn-xs">Hapus</button>
                         </td>
                     </tr>
                 );

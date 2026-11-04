@@ -11,7 +11,7 @@ export default function ArticleHeader({ onAddClick }) {
         </div>
         <button
             onClick={onAddClick}
-            className="btn btn-primary text-white shadow-md gap-2"
+            className="btn btn-outline border-2 shadow-md gap-2"
         >
             Tulis Artikel Baru
         </button>

@@ -172,7 +172,7 @@ export default function ArticleModal({ articleItem, onSuccess, onClose }) {
 
             <div className="modal-action">
                 <button type="button" onClick={onClose} disabled={loading} className="btn btn-ghost">Batal</button>
-                <button type="submit" disabled={loading} className="btn btn-primary text-white px-6">Simpan</button>
+                <button type="submit" disabled={loading} className="btn btn-neutral text-white px-6">Simpan</button>
             </div>
             </form>
         </div>

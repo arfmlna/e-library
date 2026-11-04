@@ -148,24 +148,24 @@ export default function ReturnBook({ isLate, setIsLate, bookCondition, setBookCo
                 type="checkbox" 
                 checked={isLate} 
                 onChange={(e) => setIsLate(e.target.checked)} 
-                className="w-4 h-4 accent-indigo-600 rounded dark:bg-gray-800 dark:border-gray-700"
+                className="w-4 h-4 accent-neutral dark:accent-white rounded dark:bg-gray-800 dark:border-gray-700"
                 /> 
                 Menerapkan Keterlambatan
             </label>
             
             <div className="flex gap-2">
                 {[
-                { key: 'good', label: 'Bagus', color: 'bg-emerald-500 dark:bg-emerald-600 border-emerald-600 dark:border-emerald-700' },
-                { key: 'damaged', label: 'Rusak', color: 'bg-amber-500 dark:bg-amber-600 border-amber-600 dark:border-amber-700' },
-                { key: 'lost', label: 'Hilang', color: 'bg-rose-500 dark:bg-rose-600 border-rose-600 dark:border-rose-700' }
+                { key: 'good', label: 'Bagus', color: 'border-emerald-600 text-emerald-600' },
+                { key: 'damaged', label: 'Rusak', color: 'border-amber-500 text-amber-500' },
+                { key: 'lost', label: 'Hilang', color: 'border-rose-500 text-rose-500' }
                 ].map((item) => (
                 <button 
                     key={item.key}
                     type="button"
                     onClick={() => setBookCondition(item.key)} 
-                    className={`flex-1 p-2.5 border text-xs font-semibold rounded-lg transition-all ${
+                    className={`flex-1 p-2.5 border-2 text-xs font-semibold rounded-lg transition-all ${
                     bookCondition === item.key 
-                        ? `${item.color} text-white shadow-sm` 
+                        ? `${item.color} shadow-sm` 
                         : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border-slate-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800'
                     }`}
                 >
@@ -177,21 +177,21 @@ export default function ReturnBook({ isLate, setIsLate, bookCondition, setBookCo
             <FineCalculator isLate={isLate} bookCondition={bookCondition} loanDetailData={loanDetailData} />
 
             {hasFine && (
-                <div className="p-3 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 rounded-lg space-y-2 transition-colors">
-                <span className="font-bold text-amber-800 dark:text-amber-400 block text-xs">
-                    💵 Opsi Pembayaran Kasir:
+                <div className="p-3 border-2 rounded-lg space-y-2 transition-colors">
+                <span className="font-bold block text-xs">
+                    Opsi Pembayaran Kasir:
                 </span>
                 <label className="flex items-center gap-2 text-xs font-medium cursor-pointer select-none text-slate-800 dark:text-gray-300">
                     <input 
                     type="checkbox" 
                     checked={isPaidDirectly} 
                     onChange={(e) => setIsPaidDirectly(e.target.checked)} 
-                    className="w-4 h-4 accent-amber-600 dark:accent-amber-500"
+                    className="w-4 h-4 accent-neutral dark:accent-white"
                     />
                     Anggota langsung membayar denda tunai ke staf (Lunas)
                 </label>
                 {!isPaidDirectly && (
-                    <p className="text-[10px] text-rose-600 dark:text-rose-400 font-semibold">
+                    <p className="text-[10px] font-semibold">
                     * Catatan: Denda akan dicatat sebagai hutang ('unpaid').
                     </p>
                 )}
@@ -201,7 +201,7 @@ export default function ReturnBook({ isLate, setIsLate, bookCondition, setBookCo
             <button
                 type="button"
                 onClick={handleProcessReturn}
-                className="w-full bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-bold p-2.5 text-xs rounded-lg shadow transition-all transform active:scale-[0.98]"
+                className="w-full bg-neutral dark:bg-white text-white dark:text-neutral font-bold p-2.5 text-xs rounded-lg shadow transition-all transform active:scale-[0.98]"
             >
                 Proses Pengembalian Buku
             </button>

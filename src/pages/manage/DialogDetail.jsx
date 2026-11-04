@@ -7,9 +7,9 @@ export default function DialogDetail({ open, onClose, detail, setOpenEdit, role 
     const theme = localStorage.getItem('theme')
     const avatarUrl = pb.files.getURL(detail, detail.avatar)
     return (
-        <Dialog open={open} onClose={onClose} data-theme={theme}>
-            {/* <DialogBackdrop className="fixed inset-0 z-50 bg-black/40" /> */}
-            <DialogPanel className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-base-200 shadow-2xl sm:w-full overflow-hidden">
+        <Dialog open={open} onClose={onClose}>
+            <DialogBackdrop className="fixed inset-0 z-50 bg-black/40" />
+            <DialogPanel data-theme={theme} className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 shadow-2xl sm:w-full overflow-hidden">
                 <div className="w-full bg-base-100 text-base-content relative">
                 <button 
                     type="button"
@@ -46,9 +46,9 @@ export default function DialogDetail({ open, onClose, detail, setOpenEdit, role 
                         <div className="flex justify-between items-center gap-4">
                             <span className="text-base-content/60 font-medium">Status</span>
                             {detail?.verified ? (
-                                <span className="badge badge-success badge-sm text-xs font-semibold px-2 py-2 text-white">Email Terverifikasi</span>
+                                <span className="px-1.5 py-0.5 border-be-2 text-xs rounded-sm font-semibold border-green-500">Email Terverifikasi</span>
                             ) : (
-                                <span className="badge badge-error badge-sm text-xs font-semibold px-2 py-2 text-white">Email Belum Verifikasi</span>
+                                <span className="px-1.5 py-0.5 border-be-2 text-xs rounded-sm font-semibold border-red-500">Email Belum Verifikasi</span>
                             )}
                         </div>
                         <div className="flex justify-between items-center gap-4">
@@ -78,15 +78,14 @@ export default function DialogDetail({ open, onClose, detail, setOpenEdit, role 
                         <div className="card-actions justify-end mt-4 border-t border-base-200 pt-4">
                             <button 
                             type="button"
-                            className="btn btn-primary btn-sm md:btn-md gap-2" 
+                            className="px-2 py-1.5 border-2 text-xs rounded-sm flex gap-2 items-center font-semibold" 
                             onClick={() => setOpenEdit((prev) => ({
                                 ...prev,
                                 status: true,
                                 data: detail
                             }))}
                             >
-                            <UserRoundPen size={18} />
-                            <span>Edit Profil</span>
+                            <span>Edit Profile</span>
                             </button>
                         </div>
                     )}

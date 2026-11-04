@@ -15,6 +15,8 @@ export default function Verification() {
     const [nomorInduk, setNomorInduk] = useState('');
     const [documentFile, setDocumentFile] = useState(null);
     const [settings, setSettings] = useState(null);
+    const [kelas, setKelas] = useState('');
+    const [jurusan, setJurusan] = useState('')
     
     const userId = pb.authStore.record.id
     
@@ -71,6 +73,14 @@ export default function Verification() {
             verifFormData.append('users_type', roleType);
             verifFormData.append('no_identity', nomorInduk);
             verifFormData.append('users', userId); 
+
+            if (kelas) {
+                verifFormData.append('class', kelas)
+            }
+
+            if (jurusan) {
+                verifFormData.append('jurusan', jurusan)
+            }
 
             if (documentFile) {
                 verifFormData.append('proof_identity', documentFile);
@@ -182,17 +192,10 @@ export default function Verification() {
     }
     return (
         <div className="flex min-h-screen flex-col items-center justify-center bg-base-200 px-4 py-12 text-base-content transition-colors duration-300 relative">
-            <div className="w-full max-w-md bg-base-100 p-6 md:p-8 rounded-2xl shadow-xl border border-base-300 space-y-6">
-                
-                {/* 1. Komponen Sub-Header Status */}
+            <div className="w-full max-w-md bg-base-100 p-6 md:p-8 rounded-2xl shadow-xl border border-base-300 space-y-3">
                 <UserStatusHeader infoVerif={infoVerif} isAlreadySubmitted={isAlreadySubmitted} />
-
                 <form className="space-y-5" onSubmit={handleVerify}>
-                    
-                    {/* 2. Komponen Seleksi Peran */}
                     <RoleSelector roleType={roleType} setRoleType={setRoleType} />
-
-                    {/* 3. Input Text Nomor Induk */}
                     <div className="fieldset p-0">
                         <label htmlFor="nomor_induk" className="fieldset-legend font-semibold text-base-content/80 select-none">
                             {roleType === 'student' ? 'NIS (Nomor Induk Siswa)' : 'NIP (Nomor Induk Pegawai)'}
@@ -204,10 +207,55 @@ export default function Verification() {
                             value={nomorInduk}
                             onChange={(e) => setNomorInduk(e.target.value)}
                             minLength={roleType === 'student' ? 10 : 18}
-                            className="mt-1 input input-bordered w-full focus:input-primary text-sm font-medium tracking-wide shadow-sm"
+                            className="mt-1 input w-full focus:input-neutral border-none text-sm font-medium tracking-wide shadow-sm"
                             placeholder={roleType === 'student' ? 'Contoh: 222310123' : 'Contoh: 19850312...'}
                         />
                     </div>
+
+                    { roleType === 'student' && (
+                        <div className="">
+                            <div className="fieldset p-0">
+                                <label htmlFor="kelas" className="fieldset-legend font-semibold text-base-content/80 select-none">
+                                    Kelas
+                                </label>
+                                <select 
+                                    name="kelas" 
+                                    id="kelas" 
+                                    required
+                                    value={kelas}
+                                    onChange={(e) => {
+                                        setKelas(e.target.value)
+                                    }}
+                                    className='mt-1 select select-neutral w-full border-none text-sm font-medium tracking-wide shadow-sm'>
+                                    <option value="" disabled selected>Pilih Kelas</option>
+                                    <option value="X">Kelas X</option>
+                                    <option value="XI">Kelas XI</option>
+                                    <option value="XII">Kelas XII</option>
+                                </select>
+                            </div>
+                            <div className="fieldset p-0">
+                                <label htmlFor="jurusan" className="fieldset-legend font-semibold text-base-content/80 select-none">
+                                    Jurusan
+                                </label>
+                                <select 
+                                    name="jurusan" 
+                                    id="jurusan" 
+                                    required
+                                    value={jurusan}
+                                    onChange={(e) => {
+                                        setJurusan(e.target.value)
+                                    }}
+                                    className='mt-1 select select-neutral w-full border-none text-sm font-medium tracking-wide shadow-sm'>
+                                    <option value="" disabled selected>Pilih Kelas</option>
+                                    <option value="RPL">Rekayasa Perangkat Lunak</option>
+                                    <option value="TBSM">Teknik dan Bisnis Sepeda Motor</option>
+                                    <option value="TKJ">TKJ</option>
+                                    <option value="DKV">Desian Komunikasi Visual</option>
+                                    <option value="TOI">Teknik Otomasi Industri</option>
+                                </select>
+                            </div>
+                        </div>
+                    ) }
 
                     {/* 4. Input File Bukti Identitas */}
                     <div className="fieldset p-0">
@@ -220,7 +268,7 @@ export default function Verification() {
                             accept="image/*"
                             required={!isAlreadySubmitted}
                             onChange={handleFile}
-                            className="file-input file-input-bordered file-input-primary w-full mt-1 text-sm shadow-sm"
+                            className="file-input file-input-neutral outline-none w-full mt-1 text-sm shadow-sm"
                         />
                         <span className="fieldset-label opacity-60 mt-1 text-[11px]">
                             {isAlreadySubmitted 

@@ -5,11 +5,16 @@ export default function UserStatusHeader({ infoVerif, isAlreadySubmitted }) {
         <div className="text-center">
             <h2 className="text-3xl font-extrabold tracking-tight select-none mb-1">Verifikasi Identitas</h2>
             
-            {/* Bagian Info Badge Status */}
+            <p className="text-sm opacity-70 mt-2">
+                {isAlreadySubmitted 
+                    ? "Anda sudah mengirimkan data. Anda dapat memperbaruinya jika ada kesalahan."
+                    : "Lengkapi data diri Anda sebelum mengakses halaman utama."}
+            </p>
+            
             {(infoVerif?.status || infoVerif?.no_identitas) && (
-                <div className="flex flex-wrap gap-2 justify-center my-4 select-none animate-in fade-in duration-300">
+                <div className="flex flex-wrap gap-2 justify-center my-2 select-none animate-in fade-in duration-300">
                     {infoVerif?.status && (
-                        <div className={`badge font-bold uppercase p-3 tracking-wide text-xs shadow-sm ${
+                        <div className={`badge badge-outline border-2 badge-sm font-bold p-3 tracking-wide text-xs shadow-sm ${
                             ['verified', 'terverifikasi', 'success'].includes(infoVerif.status.toLowerCase())
                                 ? 'badge-success text-success-content' 
                                 : 'badge-warning text-warning-content'
@@ -24,12 +29,6 @@ export default function UserStatusHeader({ infoVerif, isAlreadySubmitted }) {
                     )}
                 </div>
             )}
-            
-            <p className="text-sm opacity-70 mt-2">
-                {isAlreadySubmitted 
-                    ? "Anda sudah mengirimkan data. Anda dapat memperbaruinya jika ada kesalahan."
-                    : "Lengkapi data diri Anda sebelum mengakses halaman utama."}
-            </p>
         </div>
     );
 }

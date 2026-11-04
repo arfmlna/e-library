@@ -128,14 +128,14 @@ export default function ChooseBook({ memberId, bookId, setBookId, handleAddBook,
               value={inputVal}
               placeholder="Ketik judul, kode buku, atau penulis..."
               onChange={handleInputChange}
-              className="w-full pl-9 pr-4 py-2.5 text-sm border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-slate-900 dark:text-white rounded-lg focus:outline-none focus:border-indigo-600 dark:focus:border-indigo-500 transition-colors placeholder-slate-400 dark:placeholder-gray-500"
+              className="w-full pl-9 pr-4 py-2.5 text-sm border-2 rounded-lg focus:outline-none placeholder:text-black dark:placeholder:text-white transition-colors"
             />
           </div>
         </div>
         <button 
           type="submit" 
           disabled={isFetching || !memberId} 
-          className="w-full bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white font-medium text-sm py-2.5 rounded-lg disabled:cursor-not-allowed disabled:bg-slate-300 dark:disabled:bg-gray-800 disabled:text-slate-600 dark:disabled:text-gray-500 flex justify-center items-center transition-colors"
+          className="w-full btn btn-neutral hover:scale-[1.01] active:scale-[0.99] font-medium text-sm rounded-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed normal-case"
         >
           {isFetching ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Cari Buku'}
         </button>

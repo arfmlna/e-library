@@ -1,7 +1,7 @@
 import { lazy, useEffect, useState } from 'react'
 import { pb } from '@/utils/pocketbase'
 import { FaPeopleGroup } from 'react-icons/fa6'
-import { Book, FileText, UserRoundPlus, UserRoundX, X } from 'lucide-react'
+import { Book, BookMinus, BookOpen, BookPlus, CloudUpload, FileText, UserRoundPlus, UserRoundX, X } from 'lucide-react'
 import Swal from 'sweetalert2'
 import BatchUploadBook from "./BatchUploadBook";
 import { validateFileSize } from '@/constants/validationFileSize'
@@ -253,7 +253,7 @@ export default function TemplateControl({
                         className='px-4 py-2 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
                         onClick={() => setOpenToggle(true)}
                     >
-                        <UserRoundPlus  />
+                        <BookPlus  />
                     </button>
                     { role === 'edmin' && (
                         <>
@@ -261,21 +261,21 @@ export default function TemplateControl({
                                 className='px-4 py-2 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
                                 onClick={() => handleDelete()}
                             >
-                                <UserRoundX />
+                                <BookMinus />
                             </button>
                             <button 
                                 className='px-4 py-2 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
                                 onClick={() => setShow(true)}
                             >
-                                Upload Batch
+                                <CloudUpload />
                             </button>
                         </>
                     )}
                 </div>
                 { fullData?.items?.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-20 text-gray-500">
-                    <FaPeopleGroup className='w-16 h-16 opacity-20 mb-4' />
-                    <p className="text-xl font-semibold">Petugas "{searchTerm}" tidak ditemukan</p>
+                    <BookOpen className='w-16 h-16 opacity-20 mb-4' />
+                    <p className="text-xl font-semibold">Buku "{searchTerm}" tidak ditemukan</p>
                     <p className="text-sm">Coba kata kunci lain atau periksa ejaan Anda.</p>
                     </div>
                 ) : (
@@ -313,14 +313,14 @@ export default function TemplateControl({
                                     )}
                                     <td className='w-72'>
                                         <div className="flex items-center gap-3">
-                                            <div className="avatar">
+                                            <div className="avatar outline-2 rounded-2xl">
                                                 <div className="mask mask-squircle h-12 w-12">
                                                 { data?.poster ? (
                                                     <img
                                                         src={poster}
                                                         alt={data?.title} />
                                                     ) : (
-                                                    <div className="bg-[#a9a9a9] flex justify-center p-1">
+                                                    <div className="flex justify-center p-1">
                                                         <Book size={40} />
                                                     </div>
                                                 ) }
@@ -340,13 +340,13 @@ export default function TemplateControl({
                                         { 
                                         data?.pdfFile ? 
                                             role === 'edmin' 
-                                            ? ( <a className='btn btn-neutral btn-xs' target='_blank' href={file}><FileText size={16} /></a> ) 
-                                            : (<a className='btn btn-neutral btn-xs' target='_blank' href={`/reader/online/${data?.id}`}><FileText size={16} /></a> )
+                                            ? ( <a className='btn btn-xs' target='_blank' href={file}><FileText size={16} /></a> ) 
+                                            : (<a className='btn btn-xs' target='_blank' href={`/reader/online/${data?.id}`}><FileText size={16} /></a> )
                                         : ('N/A')
                                         }
                                     </td>
                                     <td>
-                                        <div className="text-sm opacity-50">
+                                        <div className="text-sm">
                                             { data?.expand?.uploader?.name ? data?.expand?.uploader?.name : 'N/A' }
                                         </div>
                                     </td>

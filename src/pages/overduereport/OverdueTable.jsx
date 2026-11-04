@@ -12,6 +12,8 @@ export default function OverdueTable({ reports, loading }) {
             <tr className="bg-slate-300 dark:bg-gray-800 text-black dark:text-white text-xs uppercase font-semibold border-b border-gray-200">
               <th className="p-4">ID Detail</th>
               <th className="p-4">Nama Anggota</th>
+              <th className="p-4">Kelas</th>
+              <th className="p-4">Jurusan</th>
               <th className="p-4">Judul Buku</th>
               <th className="p-4">Tipe Buku</th>
               <th className="p-4">Batas Kembali</th>
@@ -24,6 +26,8 @@ export default function OverdueTable({ reports, loading }) {
               <tr key={index} className="hover:bg-slate-200/40 dark:hover:bg-gray-900/40 transition">
                 <td className="p-4 font-mono font-medium text-black dark:text-white">{row.id}</td>
                 <td className="p-4 font-medium text-black dark:text-white">{row.memberName}</td>
+                <td className="p-4 font-medium">{row?.class}</td>
+                <td className="p-4 font-medium">{row?.major}</td>
                 <td className="p-4 max-w-xs truncate text-black dark:text-white">{row.bookTitle}</td>
                 <td className="p-4">
                   <span className={`px-2 py-0.5 rounded text-xs font-medium ${

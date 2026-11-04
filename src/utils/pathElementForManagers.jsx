@@ -1,3 +1,4 @@
+import GuestBook from '@/pages/guestbook/GuestBook'
 import { lazy } from 'react'
 
 const LibrarySystem = lazy(() => import('@/pages/librarysystem/LibrarySystem'))
@@ -53,4 +54,5 @@ export const pathElementForManagers = [
     { path: '/detail-article/:id', element: ArticleDetail },
     { path: '/request-book', element: BookListRequest },
     { path: '/user-verification', element: AdminVerificationPage },
+    { path: '/guestbook', element: GuestBook },
 ]

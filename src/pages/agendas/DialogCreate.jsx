@@ -16,7 +16,7 @@ export default function DialogCreate({
                 <button 
                     type="button"
                     onClick={setOpenToggle} 
-                    className="absolute right-4 top-4 rounded-md p-1.5 opacity-70 hover:opacity-100 hover:bg-base-200 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="absolute right-4 top-4 rounded-full p-0.5 btn btn-circle btn-neutral btn-xs"
                 >
                     <X size={18} />
                 </button>
@@ -37,7 +37,7 @@ export default function DialogCreate({
                         id="title" 
                         placeholder="Insert Agenda Name..." 
                         required
-                        className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                         />
                     </div>
                     <div className="flex flex-col gap-1.5">
@@ -50,7 +50,7 @@ export default function DialogCreate({
                         id="eventDate" 
                         placeholder="Insert Event Date..." 
                         required
-                        className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                         onFocus={(e) => e.target.showPicker()}
                         />
                     </div>
@@ -64,7 +64,7 @@ export default function DialogCreate({
                         id="location" 
                         placeholder="Insert Location..." 
                         required
-                        className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                         />
                     </div>
                     <div className="flex flex-col gap-1.5">
@@ -75,7 +75,7 @@ export default function DialogCreate({
                         name="theme" 
                         id="theme" 
                         required
-                        className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                         >
                             <option className='bg-blue-500 text-white py-1 px-2' value="blue">Blue</option>
                             <option className='bg-purple-500 text-white py-1 px-2' value="purple">Purple</option>
@@ -85,7 +85,7 @@ export default function DialogCreate({
                     </div>
                     <button 
                         type="submit" 
-                        className="btn btn-primary w-full h-10 mt-2 inline-flex items-center justify-center rounded-lg text-sm font-medium shadow transition-colors"
+                        className="btn btn-neutral w-full h-10 mt-2 inline-flex items-center justify-center rounded-lg text-sm font-medium shadow"
                     >
                         Submit Data
                     </button>

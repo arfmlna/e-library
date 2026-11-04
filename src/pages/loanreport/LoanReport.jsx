@@ -4,6 +4,7 @@ import ReportStats from './ReportStats';
 import ReportFilters from './ReportFilters';
 import ReportTable from './ReportTable';
 import { pb } from '@/utils/pocketbase';
+import { Sheet } from 'lucide-react';
 
 export default function LoanReport() {
     const [reports, setReports] = useState([]);
@@ -14,6 +15,8 @@ export default function LoanReport() {
     const [endDate, setEndDate] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
     const [userType, setUserType] = useState('all')
+    const [kelas, setKelas] = useState('all')
+    const [jurusan, setJurusan] = useState('all')
 
     const fetchReportData = async () => {
         setLoading(true);
@@ -25,6 +28,8 @@ export default function LoanReport() {
             if (endDate) filterQueries.push(`loan_id.loan_date <= "${endDate} 23:59:59"`);
             if (searchQuery) filterQueries.push(`(loan_id.borrower.name ~ "${searchQuery}" || book_id.title ~ "${searchQuery}")`);
             if (userType !== 'all')  filterQueries.push(`loan_id.borrower.verification_via_users.users_type = "${userType}"`);
+            if (kelas !== 'all')  filterQueries.push(`loan_id.borrower.verification_via_users.class = "${kelas}"`);
+            if (jurusan !== 'all')  filterQueries.push(`loan_id.borrower.verification_via_users.jurusan = "${jurusan}"`);
 
             const records = await pb.collection('loan_details').getFullList({
                 filter: filterQueries.join(' && '),
@@ -36,6 +41,8 @@ export default function LoanReport() {
                 const loan = detail.expand?.loan_id;
                 const fineRecord = detail.expand?.fines_via_loan_detail?.[0];
                 const currentUsersType = loan?.expand?.borrower?.expand?.verification_via_users?.users_type || 'student';
+                const studentClass = loan?.expand?.borrower?.expand?.verification_via_users?.class;
+                const studentMajor = loan?.expand?.borrower?.expand?.verification_via_users?.jurusan;
 
                 return {
                     id: detail.id,
@@ -47,7 +54,9 @@ export default function LoanReport() {
                     status: detail.status,
                     fine: fineRecord ? `Rp ${fineRecord.amount.toLocaleString('id-ID')}` : '-',
                     fineStatus: fineRecord?.status || '-',
-                    usersType: currentUsersType
+                    usersType: currentUsersType,
+                    class: studentClass || '-',
+                    major: studentMajor || '-',
                 };
             });
             setReports(formatted);
@@ -68,7 +77,7 @@ export default function LoanReport() {
 
         // 1. Tentukan Header Tabel
         let excelRows = [
-            ["ID Transaksi", "Nama Peminjam", "Judul Buku", "Tanggal Pinjam", "Batas Kembali", "Tanggal Kembali", "Denda", "Status"]
+            ["ID Transaksi", "Nama Peminjam", "Kelas", "Jurusan", "Judul Buku", "Tanggal Pinjam", "Batas Kembali", "Tanggal Kembali", "Denda", "Status"]
         ];
 
         // 2. Masukkan data laporan
@@ -76,7 +85,8 @@ export default function LoanReport() {
             excelRows.push([
             row.id,
             row.memberName,
-            // Hilangkan tanda koma/titik koma di dalam judul buku agar kolom tidak berantakan
+            row.class,
+            row.major,
             row.bookTitle.replace(/[;,]/g, ' '), 
             row.loanDate,
             row.dueDate,
@@ -111,7 +121,7 @@ export default function LoanReport() {
     useEffect(() => { 
         fetchReportData(); 
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [statusFilter, bookType, startDate, endDate, searchQuery, userType]);
+    }, [statusFilter, bookType, startDate, endDate, searchQuery, userType, kelas, jurusan]);
 
 
 
@@ -123,10 +133,11 @@ export default function LoanReport() {
             <p className="text-sm">Sinkronisasi data tabel loans, loan_details, dan fines.</p>
             </div>
             <button 
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium shadow"
+                className="btn bg-neutral text-white dark:bg-white dark:text-neutral text-sm font-medium shadow"
                 onClick={exportToExcel} 
             >
-                📊 Export ke Excel (.xls)
+                <Sheet size={17} />
+                Export ke Excel (.xls)
             </button>
         </div>
 
@@ -139,6 +150,8 @@ export default function LoanReport() {
             searchQuery={searchQuery} setSearchQuery={setSearchQuery}
             bookType={bookType} setBookType={setBookType}  
             userType={userType} setUserType={setUserType}
+            kelas={kelas} setKelas={setKelas}
+            jurusan={jurusan} setJurusan={setJurusan}
         />
 
         <ReportTable reports={reports} loading={loading} />

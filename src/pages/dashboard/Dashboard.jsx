@@ -75,7 +75,7 @@ export default function Dashboard() {
           </h1>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 gap-5 justify-start mt-20">
             { mergeInfo?.map((data, i) => (
-              <div key={i} className="shadow hover:shadow-lg shadow-black dark:shadow-white transition-all ease-in-out duration-300 rounded-md grid grid-cols-2 gap-10 h-auto p-4 border-2 border-black dark:border-white" >
+              <div key={i} className="shadow hover:shadow-lg dark:hover:shadow-md shadow-black dark:shadow-white transition-all ease-in-out duration-300 rounded-md grid grid-cols-2 gap-10 h-auto p-4 border-2 border-black dark:border-white" >
                 <div className="grid grid-rows-2 items-center gap-2">
                   <div className="flex justify-center">
                     { data.icon }

@@ -11,9 +11,9 @@ export default function DialogDetail({ open, onClose, detail, setOpenEdit }){
     };
     const theme = localStorage.getItem('theme')
     return (
-        <Dialog data-theme={theme} open={open} onClose={onClose}>
+        <Dialog open={open} onClose={onClose}>
             <DialogBackdrop className="fixed inset-0 z-50 bg-black/40" />
-            <DialogPanel className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-base-200 shadow-2xl sm:w-full overflow-hidden bg-base-100">
+            <DialogPanel data-theme={theme} className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 shadow-2xl sm:w-full overflow-hidden">
                 <div className="w-full bg-base-100 text-base-content relative flex flex-col">
                 <button 
                     type="button"
@@ -71,15 +71,14 @@ export default function DialogDetail({ open, onClose, detail, setOpenEdit }){
                     <div className="card-actions justify-end mt-4 border-t border-base-200 pt-4">
                     <button 
                         type="button"
-                        className="btn btn-primary btn-sm md:btn-md gap-2" 
+                        className="px-2 py-1.5 border-2 text-xs rounded-sm flex gap-2 items-center font-semibold" 
                         onClick={() => setOpenEdit((prev) => ({
                         ...prev,
                         status: true,
                         data: detail
                         }))}
                     >
-                        <UserRoundPen size={18} />
-                        <span>Edit Kategori</span>
+                        <span>Edit Agenda</span>
                     </button>
                     </div>
                 </div>

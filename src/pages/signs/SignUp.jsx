@@ -221,22 +221,22 @@ export default function SignUp() {
                 </p>
                 </div>
 
-                <div>
-                <button
-                    onClick={handleGoogleSignUp}
-                    disabled={loading}
-                    type="button"
-                    className="flex w-full items-center justify-center gap-3 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-50"
-                >
-                    <FaGoogle size={24} className='text-blue-500' />
-                    Daftar dengan Google
-                </button>
+                {/* <div>
+                    <button
+                        onClick={handleGoogleSignUp}
+                        disabled={loading}
+                        type="button"
+                        className="flex w-full items-center justify-center gap-3 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-50"
+                    >
+                        <FaGoogle size={24} className='text-blue-500' />
+                        Daftar dengan Google
+                    </button>
                 </div>
 
                 <div className="relative flex items-center justify-center">
-                <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-200" /></div>
-                <span className="relative bg-white px-3 text-xs uppercase text-gray-400">atau email</span>
-                </div>
+                    <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-200" /></div>
+                    <span className="relative bg-white px-3 text-xs uppercase text-gray-400">atau email</span>
+                </div> */}
 
                 <form className="space-y-4" onSubmit={handleManualSignUp}>
                 <div>

@@ -16,23 +16,28 @@ export default function UserVerificationCard({ user, fileUrl, onApprove, onRejec
             
             {/* Informasi User */}
             <div className="flex items-start gap-4">
-                <div className={`p-3 rounded-xl hidden sm:block 
-                    ${user.users_type === 'teacher' ? 
-                    'bg-success/10 text-success' : 'bg-info/10 text-info'}`}>
+                <div className={`p-3 rounded-xl hidden sm:block border-2`}>
                     {user?.users_type === 'teacher' ? 
-                    <FaChalkboardTeacher size={24} /> : <FaUserGraduate size={24} />}
+                        <FaChalkboardTeacher size={24} /> : 
+                        <FaUserGraduate size={24} />}
                 </div>
                 <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-bold text-lg leading-tight">{user.name || 'No Name'}</h3>
-                        <span className={`badge badge-sm font-semibold capitalize ${user.users_type === 'teacher' ? 'badge-success' : 'badge-info'}`}>
+                        <span className={`badge badge-sm badge-outline border-2 font-semibold capitalize`}>
                             {user.users_type}
                         </span>
                     </div>
                     <p className="text-xs opacity-60 font-mono">{user.email}</p>
                     <div className="text-sm pt-1">
                         <span className="opacity-70">{user.users_type === 'student' ? 'NIS: ' : 'NIP/NUPTK: '}</span>
-                        <span className="font-mono font-bold bg-base-200 px-2 py-0.5 rounded text-xs">{user.no_identity}</span>
+                        <span className="font-mono font-bold text-xs">{user.no_identity}</span>
+                    </div>
+                    <div className="text-sm pt-1">
+                        <span className="opacity-70">Kelas : </span>
+                        { user?.users_type === 'student' && (
+                            <span className="font-mono font-bold text-xs">{user.class} {user.jurusan}</span>
+                        ) }
                     </div>
                 </div>
             </div>
@@ -42,7 +47,7 @@ export default function UserVerificationCard({ user, fileUrl, onApprove, onRejec
                 {/* Thumbnail Preview */}
                 {user.proof_identity && (
                     <div className="avatar relative group">
-                        <div className="w-12 h-12 rounded-xl border border-base-300 relative overflow-hidden">
+                        <div className="w-12 h-12 rounded-xl border-2 relative overflow-hidden">
                             <img src={fileUrl} alt="Bukti Identitas" className="object-cover w-full h-full" />
                             {/* Overlay Klik Preview yang melebar ke parent */}
                             <button 
@@ -59,14 +64,14 @@ export default function UserVerificationCard({ user, fileUrl, onApprove, onRejec
                 {/* Tombol Setuju */}
                 <button 
                     onClick={() => onApprove(user, false)} 
-                    className="btn btn-success btn-sm font-bold text-white shadow-sm flex-1 sm:flex-initial"
+                    className="btn btn-outline border-2 btn-success btn-sm font-bold shadow-sm flex-1 sm:flex-initial"
                 >
                     <FaCheck /> Setujui
                 </button>
 
                 {/* Dropdown Tolak */}
                 <div className="dropdown dropdown-end flex-1 sm:flex-initial">
-                    <button tabIndex={0} className="btn btn-error btn-outline btn-sm font-bold w-full">
+                    <button tabIndex={0} className="btn btn-error btn-outline border-2 btn-sm font-bold w-full">
                         <FaTimes /> Tolak
                     </button>
                     <div tabIndex={0} className="dropdown-content z-50 card card-compact bg-base-100 w-72 p-4 shadow-2xl border border-base-300 mt-2">

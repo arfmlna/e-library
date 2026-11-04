@@ -8,14 +8,14 @@ export default function DialogDetail({ open, onClose, detail, setOpenEdit, role 
     const poster = pb.files.getURL(detail, detail.poster)
     const file = pb.files.getURL(detail, detail.pdfFile)
     return (
-        <Dialog data-theme={theme} open={open} onClose={onClose}>
+        <Dialog open={open} onClose={onClose}>
             <DialogBackdrop className="fixed inset-0 z-50 bg-black/40" />
-            <DialogPanel className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-base-200 shadow-2xl sm:w-full overflow-hidden bg-base-100">
+            <DialogPanel data-theme={theme} className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 shadow-2xl sm:w-full overflow-hidden">
                 <div className="w-full bg-base-100 text-base-content relative flex flex-col">
                 <button 
                     type="button"
                     onClick={onClose} 
-                    className="absolute right-3 top-3 z-50 rounded-md p-1.5 bg-black/40 text-white hover:bg-black/60 focus:outline-none shadow-md"
+                    className="absolute right-3 top-3 z-50 rounded-md p-1.5 bg-black/40 text-white hover:bg-black/60 focus:outline-none shadow-md backdrop-blur-xs"
                 >
                     <X size={18} />
                 </button>
@@ -50,10 +50,13 @@ export default function DialogDetail({ open, onClose, detail, setOpenEdit, role 
                             supplier : {detail?.expand?.supplier?.supplier ? detail?.expand?.supplier?.supplier : 'N/A'}
                         </p>
                         <div className="flex gap-3 items-center">
-                            <button className='btn btn-primary btn-xs mt-1 capitalize'>{detail?.bookType === 'nonAcademic' ? 'non academic' : detail?.bookType }</button>
+                            <button className='btn btn-neutral btn-xs mt-1 capitalize'>{detail?.bookType === 'nonAcademic' ? 'non academic' : detail?.bookType }</button>
+                            <span className='-mx-2'>
+                                |   
+                            </span>
                             {detail?.expand?.category ? (
                                 detail?.expand?.category?.map((cat) => (
-                                <span className="btn btn-info btn-xs mt-1 text-xs font-medium capitalize" key={cat?.id}>
+                                <span className="btn btn-neutral btn-xs mt-1 text-xs font-medium capitalize" key={cat?.id}>
                                     {cat?.name}
                                 </span>
                                 ))
@@ -75,11 +78,11 @@ export default function DialogDetail({ open, onClose, detail, setOpenEdit, role 
                                 role === 'edmin' 
                                 ? ( 
                                     <a className='btn btn-neutral btn-xs' target='_blank' href={file}>
-                                        <span>📖 Read Book</span>
+                                        <span>Read Book</span>
                                     </a> 
                                 ) : (
                                     <a className='btn btn-neutral btn-xs' target='_blank' href={`/reader/online/${detail?.id}`}>
-                                        <span>📖 Read Book</span>
+                                        <span>Read Book</span>
                                     </a> )
                             : ('N/A')
                             }
@@ -128,14 +131,13 @@ export default function DialogDetail({ open, onClose, detail, setOpenEdit, role 
                         <div className="card-actions justify-end mt-4 border-t border-base-200 pt-4">
                             <button 
                                 type="button"
-                                className="btn btn-primary btn-sm md:btn-md gap-2" 
+                                className="px-2 py-1.5 border-2 text-xs rounded-sm flex gap-2 items-center font-semibold" 
                                 onClick={() => setOpenEdit((prev) => ({
                                 ...prev,
                                 status: true,
                                 data: detail
                                 }))}
                             >
-                                <UserRoundPen size={18} />
                                 <span>Edit Buku</span>
                             </button>
                         </div>

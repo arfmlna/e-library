@@ -30,7 +30,7 @@ export default function DialogUpdate({title, openToggle, setOpenToggle, handleUp
                 <button 
                     type="button"
                     onClick={handleSetOpenToggle} 
-                    className="absolute right-4 top-4 rounded-md p-1.5 opacity-70 hover:opacity-100 hover:bg-base-200 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="absolute right-4 top-4 rounded-full p-1.5 btn btn-circle btn-neutral btn-xs"
                 >
                     <X size={18} />
                 </button>
@@ -48,7 +48,7 @@ export default function DialogUpdate({title, openToggle, setOpenToggle, handleUp
                         className={`btn btn-sm ${showInput?.title ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                         onClick={() => setShowInput((p) => ({...p, title: !showInput?.title}))}
                         >
-                        <span>{showInput?.title ? '✕ Cancel' : '✎ Set Title'}</span>
+                        <span>{showInput?.title ? 'Cancel' : 'Set Title'}</span>
                         </button>
                         {showInput?.title && (
                         <div className="flex flex-col gap-1.5">
@@ -62,7 +62,7 @@ export default function DialogUpdate({title, openToggle, setOpenToggle, handleUp
                             placeholder="Insert Title..." 
                             required 
                             defaultValue={openToggle?.data?.title}
-                            className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                            className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                             />
                         </div>
                         )}
@@ -74,7 +74,7 @@ export default function DialogUpdate({title, openToggle, setOpenToggle, handleUp
                         className={`btn btn-sm ${showInput?.eventDate ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                         onClick={() => setShowInput((p) => ({...p, eventDate: !showInput?.eventDate}))}
                         >
-                        <span>{showInput?.eventDate ? '✕ Cancel' : '✎ Set Event Date'}</span>
+                        <span>{showInput?.eventDate ? 'Cancel' : 'Set Event Date'}</span>
                         </button>
                         {showInput?.eventDate && (
                         <div className="flex flex-col gap-1.5">
@@ -88,7 +88,7 @@ export default function DialogUpdate({title, openToggle, setOpenToggle, handleUp
                             placeholder="Insert Event Date..." 
                             required 
                             defaultValue={toInputDateTimeDefault(openToggle?.data?.eventDate)}
-                            className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                            className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                             onFocus={(e) => e.target.showPicker()}
                             />
                         </div>
@@ -101,7 +101,7 @@ export default function DialogUpdate({title, openToggle, setOpenToggle, handleUp
                         className={`btn btn-sm ${showInput?.location ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                         onClick={() => setShowInput((p) => ({...p, location: !showInput?.location}))}
                         >
-                        <span>{showInput?.location ? '✕ Cancel' : '✎ Set Location'}</span>
+                        <span>{showInput?.location ? 'Cancel' : 'Set Location'}</span>
                         </button>
                         {showInput?.location && (
                         <div className="flex flex-col gap-1.5">
@@ -115,7 +115,7 @@ export default function DialogUpdate({title, openToggle, setOpenToggle, handleUp
                             placeholder="Insert Location..." 
                             required 
                             defaultValue={openToggle?.data?.location}
-                            className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                            className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                             />
                         </div>
                         )}
@@ -127,7 +127,7 @@ export default function DialogUpdate({title, openToggle, setOpenToggle, handleUp
                         className={`btn btn-sm ${showInput?.theme ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                         onClick={() => setShowInput((p) => ({...p, theme: !showInput?.theme}))}
                         >
-                        <span>{showInput?.theme ? '✕ Cancel' : '✎ Set Theme'}</span>
+                        <span>{showInput?.theme ? 'Cancel' : 'Set Theme'}</span>
                         </button>
                         {showInput?.theme && (
                         <select
@@ -135,7 +135,7 @@ export default function DialogUpdate({title, openToggle, setOpenToggle, handleUp
                         id="theme" 
                         required
                         defaultValue={openToggle?.data?.theme}
-                        className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                         >
                             <option className='bg-blue-500 text-white py-1 px-2' value="blue">Blue</option>
                             <option className='bg-purple-500 text-white py-1 px-2' value="purple">Purple</option>
@@ -146,7 +146,7 @@ export default function DialogUpdate({title, openToggle, setOpenToggle, handleUp
                     </div>
                     <button 
                         type="submit" 
-                        className="btn btn-primary w-full h-10 mt-2 inline-flex items-center justify-center rounded-lg text-sm font-medium shadow transition-colors"
+                        className="btn btn-neutral w-full h-10 mt-2 inline-flex items-center justify-center rounded-lg text-sm font-medium shadow"
                     >
                         Save Changes
                     </button>

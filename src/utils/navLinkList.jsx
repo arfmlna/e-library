@@ -13,7 +13,8 @@ import {
     User, 
     UserCog, 
     UserPen,
-    Users} from 'lucide-react'
+    Users,
+    UsersRound} from 'lucide-react'
 
 export const navLinkList = [
     // dashboard
@@ -127,6 +128,12 @@ export const navLinkList = [
         path: "/read-history-ebook",
         icon: <History className='text-2xl pr-1' />,
         roles: ["users"]
+    },
+    {
+        name: "Guest Book",
+        path: "/guestbook",
+        icon: <UsersRound className='text-2xl pr-1' />,
+        roles: ["petugas", "edmin"]
     },
 
     // view downloaded books

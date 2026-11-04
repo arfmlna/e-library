@@ -16,7 +16,7 @@ export default function BookListRequest() {
             const records = await pb.collection('borrows').getFullList({
                 filter: 'status = "pending"',
                 sort: '-created',
-                expand: 'book_id,user_id', 
+                expand: 'book_id,user_id.verification_via_users', 
             });
             setRequests(records);
         } catch (error) {
@@ -136,7 +136,7 @@ export default function BookListRequest() {
     };
 
     return (
-        <div className="p-6 mx-auto bg-base-100 min-h-screen transition-all">
+        <div className="p-6 mx-auto bg-base-100 transition-all">
             {/* Atasan / Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-base-200 dark:border-base-300 pb-5">
                 <div>
@@ -156,8 +156,8 @@ export default function BookListRequest() {
             {/* Area Data / Loader */}
             <div className="mt-6">
                 {loading ? (
-                    <div className="flex justify-center items-center py-20 flex-col gap-3">
-                        <span className="loading loading-spinner loading-lg text-primary"></span>
+                    <div className="h-[55vh] flex justify-center items-center py-20 flex-col gap-3">
+                        <span className="loading loading-spinner loading-lg"></span>
                         <p className="text-sm text-base-content/60">Memasok data...</p>
                     </div>
                 ) : requests.length === 0 ? (
@@ -168,6 +168,7 @@ export default function BookListRequest() {
                             <thead className="bg-base-200 dark:bg-base-300 text-base-content">
                                 <tr>
                                     <th>Peminjam</th>
+                                    <th>Kelas</th>
                                     <th>Buku</th>
                                     <th className="hidden md:table-cell">Mulai Pinjam</th>
                                     <th className="hidden md:table-cell">Batas Kembali</th>

@@ -14,14 +14,14 @@ export default function DialogUpdate({
     }
     
     return (
-        <Dialog data-theme={theme} open={openToggle?.status} onClose={handleSetOpenToggle}>
+        <Dialog open={openToggle?.status} onClose={handleSetOpenToggle}>
             <DialogBackdrop className="fixed inset-0 z-50 bg-black/40" />
-            <DialogPanel className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-base-200 p-6 shadow-2xl sm:w-full sm:p-8 bg-base-100">
+            <DialogPanel data-theme={theme} className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 p-6 shadow-2xl sm:w-full sm:p-8">
                 <div className="w-full h-full bg-base-100 text-base-content">
                 <button 
                     type="button"
                     onClick={handleSetOpenToggle} 
-                    className="absolute right-4 top-4 rounded-md p-1.5 opacity-70 hover:opacity-100 hover:bg-base-200 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="absolute right-4 top-4 rounded-full p-1.5 btn btn-circle btn-neutral btn-xs"
                 >
                     <X size={18} />
                 </button>
@@ -43,12 +43,12 @@ export default function DialogUpdate({
                         placeholder="Insert Supplier..." 
                         required 
                         defaultValue={openToggle?.data?.supplier}
-                        className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                         />
                     </div>
                     <button 
                         type="submit" 
-                        className="btn btn-primary w-full h-10 mt-2 inline-flex items-center justify-center rounded-lg text-sm font-medium shadow transition-colors"
+                        className="btn btn-neutral w-full h-10 mt-2 inline-flex items-center justify-center rounded-lg text-sm font-medium shadow"
                     >
                         Save Changes
                     </button>

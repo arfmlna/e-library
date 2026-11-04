@@ -194,14 +194,14 @@ export default function DialogUpdate({
     const posterUrl = pb.files.getURL(openToggle.data, openToggle.data.poster)
     const bookUrl = pb.files.getURL(openToggle.data, openToggle.data.pdfFile)
     return (
-        <Dialog data-theme={theme} open={openToggle?.status} onClose={handleSetOpenToggle}>
+        <Dialog open={openToggle?.status} onClose={handleSetOpenToggle}>
             <DialogBackdrop className="fixed inset-0 z-50 bg-black/40" />
-            <DialogPanel className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-base-200 p-6 shadow-2xl sm:w-full sm:p-8 bg-base-100">
+            <DialogPanel data-theme={theme} className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 p-6 shadow-2xl transition-all sm:w-full sm:p-8">
                 <div className="w-full h-full bg-base-100 text-base-content">
                 <button 
                     type="button"
                     onClick={handleSetOpenToggle} 
-                    className="absolute right-4 top-4 rounded-md p-1.5 opacity-70 hover:opacity-100 hover:bg-base-200 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="absolute right-4 top-4 rounded-full p-1.5 btn btn-circle btn-neutral btn-xs"
                 >
                     <X size={18} />
                 </button>
@@ -223,7 +223,7 @@ export default function DialogUpdate({
                         className={`btn btn-sm ${showInput?.bookType ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                         onClick={() => setShowInput((p) => ({...p, bookType: !showInput?.bookType}))}
                         >
-                        <span>{showInput?.bookType ? '✕ Cancel' : '✎ Set Tipe Buku'}</span>
+                        <span>{showInput?.bookType ? 'Cancel' : 'Set Tipe Buku'}</span>
                         </button>
                         {showInput?.bookType && (
                         <div className="flex flex-col gap-1.5">
@@ -231,7 +231,7 @@ export default function DialogUpdate({
                                 <span className="text-sm font-medium text-base-content/80">Book Type</span>
                             </label>
                             <select name="bookType" id="bookType" 
-                            className='input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10'
+                            className='select border-2 select-bordered border-black dark:border-white w-full h-10 px-3 text-sm outline-none'
                             defaultValue={openToggle?.data?.bookType} onChange={(e) => setBookType(e.target.value)}>
                                 <option value="digital">Digital</option>
                                 <option value="academic">Academic</option>
@@ -247,7 +247,7 @@ export default function DialogUpdate({
                         className={`btn btn-sm ${showInput?.title ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                         onClick={() => setShowInput((p) => ({...p, title: !showInput?.title}))}
                         >
-                        <span>{showInput?.title ? '✕ Cancel' : '✎ Set Title'}</span>
+                        <span>{showInput?.title ? 'Cancel' : 'Set Title'}</span>
                         </button>
                         {showInput?.title && (
                         <div className="flex flex-col gap-1.5">
@@ -261,7 +261,7 @@ export default function DialogUpdate({
                             placeholder="Insert Title..." 
                             required 
                             defaultValue={openToggle?.data?.title}
-                            className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                            className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                             />
                         </div>
                         )}
@@ -273,7 +273,7 @@ export default function DialogUpdate({
                         className={`btn btn-sm ${showInput?.author ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                         onClick={() => setShowInput((p) => ({...p, author: !showInput?.author}))}
                         >
-                        <span>{showInput?.author ? '✕ Cancel' : '✎ Set Author'}</span>
+                        <span>{showInput?.author ? 'Cancel' : 'Set Author'}</span>
                         </button>
                         {showInput?.author && (
                         <div className="flex flex-col gap-1.5">
@@ -286,7 +286,7 @@ export default function DialogUpdate({
                             id="author" 
                             placeholder="Insert Author..." 
                             defaultValue={openToggle?.data?.author}
-                            className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                            className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                             />
                         </div>
                         )}
@@ -298,7 +298,7 @@ export default function DialogUpdate({
                         className={`btn btn-sm ${showInput?.poster ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                         onClick={() => setShowInput((p) => ({...p, poster: !showInput?.poster}))}
                         >
-                        <span>{showInput?.poster ? '✕ Cancel' : '✎ Set Poster'}</span>
+                        <span>{showInput?.poster ? 'Cancel' : 'Set Poster'}</span>
                         </button>
                         {showInput?.poster && (
                         <div className="flex flex-col gap-1.5">
@@ -310,7 +310,7 @@ export default function DialogUpdate({
                             name="poster" 
                             id="poster" 
                             onChange={handlePreviewPoster}
-                            className="file-input file-input-bordered file-input-primary w-full text-sm h-10 cursor-pointer" 
+                            className="file-input file-input-neutral w-full shadow-none border-2 border-black dark:border-white file:bg-black dark:file:bg-white  file:text-white dark:file:text-black h-10 cursor-pointer outline-none" 
                             />
                             <div className="mt-2 overflow-hidden rounded-lg border border-base-300 shadow-inner bg-base-200">
                             {poster ? (
@@ -330,7 +330,7 @@ export default function DialogUpdate({
                             className={`btn btn-sm ${showInput?.book ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                             onClick={() => setShowInput((p) => ({...p, book: !showInput?.book}))}
                             >
-                            <span>{showInput?.book ? '✕ Cancel' : '✎ Set Buku'}</span>
+                            <span>{showInput?.book ? 'Cancel' : 'Set Buku'}</span>
                             </button>
                             {showInput?.book && (
                             <div className="flex flex-col gap-1.5">
@@ -343,7 +343,7 @@ export default function DialogUpdate({
                                     name="pdfFile" 
                                     id="pdfFile" 
                                     onChange={handlePreviewFile}
-                                    className="file-input file-input-bordered file-input-accent flex-1 text-sm h-10 cursor-pointer" 
+                                    className="file-input file-input-neutral w-full shadow-none border-2 border-black dark:border-white file:bg-black dark:file:bg-white  file:text-white dark:file:text-black h-10 cursor-pointer outline-none" 
                                 />
                                 {file ? (
                                     <a href={file} target="_blank" rel="noreferrer" className="btn h-10 min-h-10 px-3 border border-base-300">
@@ -366,19 +366,19 @@ export default function DialogUpdate({
                         className={`btn btn-sm ${showInput?.category ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                         onClick={() => setShowInput((p) => ({...p, category: !showInput?.category}))}
                         >
-                        <span>{showInput?.category ? '✕ Cancel' : '✎ Set Category'}</span>
+                        <span>{showInput?.category ? 'Cancel' : 'Set Category'}</span>
                         </button>
                         {showInput?.category && (
                         <> 
                         { bookType === 'digital' ? (
                         <div className="flex flex-col gap-1.5">
                             <span className="text-sm font-medium text-base-content/80">Categories</span>
-                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-2 border border-base-200 rounded-lg bg-base-200/50">
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-2 border-2 border-black dark:border-white rounded-lg">
                             {categories?.map((cat) => (
                                 <label key={cat.id} className="label cursor-pointer justify-start gap-2 p-1 hover:bg-base-200 rounded transition-colors">
                                 <input 
                                     type="checkbox" 
-                                    className="checkbox checkbox-primary checkbox-sm"
+                                    className="checkbox checkbox-neutral checkbox-sm border-2 border-black dark:border-white"
                                     checked={selectedCategories.some(item => item.id === cat.id)}
                                     onChange={() => handleCheckboxChange(cat)}
                                 />
@@ -396,7 +396,7 @@ export default function DialogUpdate({
                             name="category" 
                             id="category" 
                             defaultValue={openToggle?.data?.category?.[0] || ""} 
-                            className='input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10'
+                            className='select border-2 select-bordered border-black dark:border-white w-full h-10 px-3 text-sm outline-none'
                             >
                                 <option value="">choose category</option>
                                 {categories?.map((item) => (
@@ -418,7 +418,7 @@ export default function DialogUpdate({
                             className={`btn btn-sm ${showInput?.stock ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                             onClick={() => setShowInput((p) => ({...p, stock: !showInput?.stock}))}
                             >
-                            <span>{showInput?.stock ? '✕ Cancel' : '✎ Set Stock'}</span>
+                            <span>{showInput?.stock ? 'Cancel' : 'Set Stock'}</span>
                             </button>
                             {showInput?.stock && (
                             <div className="flex flex-col gap-1.5">
@@ -426,7 +426,7 @@ export default function DialogUpdate({
                                 stock<span className="text-error ml-0.5">*</span>
                                 </label>
                                 <input type="number" name="stock" id="stock" required min={1} defaultValue={openToggle?.data?.stock}
-                                className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                                className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                                 />
                             </div>
                             )}
@@ -439,7 +439,7 @@ export default function DialogUpdate({
                             className={`btn btn-sm ${showInput?.supplier ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                             onClick={() => setShowInput((p) => ({...p, supplier: !showInput?.supplier}))}
                         >
-                            <span>{showInput?.supplier ? '✕ Cancel' : '✎ Set Supplier'}</span>
+                            <span>{showInput?.supplier ? 'Cancel' : 'Set Supplier'}</span>
                         </button>
                         {showInput?.supplier && (
                             <div className="flex flex-col gap-1.5">
@@ -450,7 +450,7 @@ export default function DialogUpdate({
                                     name="supplier" 
                                     id="supplier" 
                                     defaultValue={openToggle?.data?.supplier || ""} 
-                                    className='input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10'
+                                    className='select border-2 select-bordered border-black dark:border-white w-full h-10 px-3 text-sm outline-none'
                                 >
                                     <option value="">choose supplier</option>
                                     { supplier?.map((items) => (
@@ -467,7 +467,7 @@ export default function DialogUpdate({
                     </div>
                     <button 
                         type="submit" 
-                        className="btn btn-primary w-full h-10 mt-4 inline-flex items-center justify-center rounded-lg text-sm font-medium shadow transition-colors"
+                        className="btn btn-neutral w-full h-10 mt-2 inline-flex items-center justify-center rounded-lg text-sm font-medium shadow"
                     >
                         Save Changes
                     </button>

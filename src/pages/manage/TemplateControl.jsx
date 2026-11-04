@@ -1,7 +1,7 @@
 import { lazy, useEffect, useState } from 'react'
 import { pb } from '@/utils/pocketbase'
 import { FaPeopleGroup } from 'react-icons/fa6'
-import { UserRound, UserRoundPlus, UserRoundX, Users } from 'lucide-react'
+import { CloudUpload, UserRound, UserRoundPlus, UserRoundX, Users } from 'lucide-react'
 import Swal from 'sweetalert2'
 import BatchUploadUser from './BatchUploadUser'
 import { validateFileSize } from '@/constants/validationFileSize'
@@ -194,7 +194,7 @@ export default function TemplateControl({
             fullData={fullData} >
                 <div className="flex justify-end gap-2 md:gap-5">
                     <button 
-                        className='px-4 py-2 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
+                        className='px-2.5 py-1 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
                         onClick={() => setOpenToggle(true)}
                     >
                         <UserRoundPlus  />
@@ -203,16 +203,16 @@ export default function TemplateControl({
                     { role === 'edmin' && (
                         <>
                             <button 
-                                className='px-4 py-2 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
+                                className='px-2.5 py-1 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
                                 onClick={() => handleDelete()}
                             >
                                 <UserRoundX />
                             </button>
                             <button 
-                                className='px-4 py-2 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
+                                className='px-2.5 py-1 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
                                 onClick={() => setShowBatch(true)}
                             >
-                                Batch Upload
+                                <CloudUpload />
                             </button>
                         </>
                     ) }
@@ -261,14 +261,14 @@ export default function TemplateControl({
                                     )}
                                     <td className='w-48 truncate'>
                                         <div className="flex items-center gap-3">
-                                            <div className="avatar">
+                                            <div className="avatar outline-2 rounded-2xl">
                                                 <div className="mask mask-squircle h-12 w-12">
                                                 { data?.avatar ? (
                                                     <img
                                                         src={avatarUrl}
                                                         alt={data?.name} />
                                                     ) : (
-                                                    <div className="bg-[#a9a9a9] flex justify-center p-1">
+                                                    <div className="flex justify-center p-1">
                                                         <UserRound size={40} />
                                                     </div>
                                                 ) }
@@ -286,22 +286,31 @@ export default function TemplateControl({
                                     </td>
                                     <td className='uppercase'>
                                         <button onClick={() => setShowNOID({ status: true, data: data, verifData: verifData })} 
-                                        className={`btn btn-sm 
-                                            ${verifData?.no_identity ? 'btn-neutral' : 'btn-disabled'}`}>
+                                        className={`
+                                            ${verifData?.no_identity ? 
+                                            'text-black dark:text-white' : 
+                                            'text-slate-500'}`}>
                                             {verifData?.no_identity || 'N/A'}
                                         </button>
                                     </td>
                                     <td className='capitalize'>
-                                        <span className={`badge badge-sm 
-                                            ${verifData?.users_type === 'student' ? 'badge-primary' 
-                                            : verifData?.users_type === 'teacher' ?  'badge-success'
-                                            : 'badge-soft'}`}>
+                                        <span className={`px-1.5 py-0.5 border-be-2 text-xs rounded-sm 
+                                            ${verifData?.users_type === 'student' ? 
+                                                'border-blue-500' 
+                                            : verifData?.users_type === 'teacher' ?  
+                                                'border-green-600'
+                                            :   'border-slate-400'}`}>
                                             {verifData?.users_type || 'Unknow'}
                                         </span>
                                     </td>
                                     { role === 'edmin' && (
                                         <td className='capitalize'>
-                                            <span className={`badge badge-sm ${data.role === 'users' ? 'badge-primary' : 'badge-warning'}`}>
+                                            <span className={`px-1.5 py-0.5 border-be-2 text-xs rounded-sm 
+                                                ${data.role === 'users' ? 
+                                                    'border-blue-500' : 
+                                                data.role === 'petugas' ?
+                                                    'border-yellow-300'
+                                                :   'border-red-500'}`}>
                                                 {data?.role}
                                             </span>
                                         </td>

@@ -2,7 +2,7 @@ import { lazy, useEffect, useState } from 'react'
 import { pb } from '@/utils/pocketbase'
 import { FaPeopleGroup } from 'react-icons/fa6'
 import { formatDate, timeAgo } from '@/constants/dateFormat'
-import { ChartColumnStacked, UserRoundPlus, UserRoundX, X } from 'lucide-react'
+import { BadgeQuestionMark, BookmarkMinus, BookmarkPlus, ChartColumn, ChartColumnStacked, UserRoundPlus, UserRoundX, X } from 'lucide-react'
 import Swal from 'sweetalert2'
 
 const LayoutDashboard = lazy(() => import('@/components/ui/LayoutDashboard'))
@@ -228,19 +228,19 @@ export default function TemplateEBook({
                         className='px-4 py-2 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
                         onClick={() => setOpenToggle(true)}
                     >
-                        <UserRoundPlus  />
+                        <BookmarkPlus  />
                     </button>
                     <button 
                         className='px-4 py-2 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
                         onClick={() => handleDelete()}
                     >
-                        <UserRoundX />
+                        <BookmarkMinus />
                     </button>
                 </div>
                 { fullData?.items?.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-20 text-gray-500">
-                    <FaPeopleGroup className='w-16 h-16 opacity-20 mb-4' />
-                    <p className="text-xl font-semibold">Petugas "{searchTerm}" tidak ditemukan</p>
+                    <ChartColumn className='w-16 h-16 opacity-20 mb-4' />
+                    <p className="text-xl font-semibold">Kategori "{searchTerm}" tidak ditemukan</p>
                     <p className="text-sm">Coba kata kunci lain atau periksa ejaan Anda.</p>
                     </div>
                 ) : (
@@ -279,15 +279,15 @@ export default function TemplateEBook({
                                             </label>
                                         </th>
                                         <td className='capitalize'>
-                                            <div className="avatar">
+                                            <div className="avatar outline-2 rounded-2xl">
                                                 <div className="mask mask-squircle h-12 w-12">
                                                 { data?.latest_poster ? (
                                                     <img
                                                         src={posterUrl}
                                                         alt={data?.name} />
                                                     ) : (
-                                                    <div className="bg-[#a9a9a9] flex justify-center p-1">
-                                                        <ChartColumnStacked size={40} />
+                                                    <div className="flex justify-center p-1">
+                                                        <BadgeQuestionMark size={40} />
                                                     </div>
                                                 ) }
                                                 </div>

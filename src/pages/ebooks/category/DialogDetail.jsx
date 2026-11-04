@@ -16,9 +16,9 @@ export default function DialogDetail({ open, onClose, detail, setOpenEdit }){
         return detail?.latest_poster ? pb.files.getURL(mockBookRecord, detail?.latest_poster) : null;
     }, [detail]);
     return (
-        <Dialog data-theme={theme} open={open} onClose={onClose}>
-            <DialogBackdrop className="fixed inset-0 z-50 bg-black/40" />
-            <DialogPanel className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-base-200 shadow-2xl sm:w-full overflow-hidden bg-base-100">
+        <Dialog open={open} onClose={onClose}>
+            <DialogBackdrop className="fixed inset-0 z-50 bg-black/50" />
+            <DialogPanel data-theme={theme} className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 shadow-2xl sm:w-full overflow-hidden">
                 <div className="w-full bg-base-100 text-base-content relative flex flex-col">
                 <button 
                     type="button"
@@ -57,7 +57,7 @@ export default function DialogDetail({ open, onClose, detail, setOpenEdit }){
                     </div>
                     <div className="flex justify-between items-center gap-4">
                         <span className="text-base-content/60 font-medium">Total Koleksi</span>
-                        <span className="badge badge-neutral font-mono font-bold">{detail?.total_books || 0} Buku</span>
+                        <span className="capitalize font-semibold">{detail?.total_books || 0} Buku</span>
                     </div>
                     <div className="flex justify-between items-start gap-4 border-t border-base-200/50 pt-2 mt-1">
                         <span className="text-base-content/60 font-medium">Created</span>
@@ -82,14 +82,13 @@ export default function DialogDetail({ open, onClose, detail, setOpenEdit }){
                     <div className="card-actions justify-end mt-4 border-t border-base-200 pt-4">
                     <button 
                         type="button"
-                        className="btn btn-primary btn-sm md:btn-md gap-2" 
+                        className="px-2 py-1.5 border-2 text-xs rounded-sm flex gap-2 items-center font-semibold" 
                         onClick={() => setOpenEdit((prev) => ({
                         ...prev,
                         status: true,
                         data: detail
                         }))}
                     >
-                        <UserRoundPen size={18} />
                         <span>Edit Kategori</span>
                     </button>
                     </div>

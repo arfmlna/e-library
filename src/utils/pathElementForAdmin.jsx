@@ -1,3 +1,4 @@
+import GuestBook from '@/pages/guestbook/GuestBook'
 import Test from '@/pages/test/Test'
 import { lazy } from 'react'
 
@@ -65,6 +66,7 @@ export const pathElementForAdmin = [
     { path: '/user-verification', element: AdminVerificationPage },
     { path: '/setting', element: AdmSettings },
     // { path: '/setting', element: UsersSettings },
+    { path: '/guestbook', element: GuestBook },
 
     { path: '/test', element: Test },
 ]

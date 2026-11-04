@@ -61,14 +61,14 @@ export default function DialogCreate({
         }
     }
     return (
-        <Dialog open={openToggle} onClose={setOpenToggle} data-theme={theme} >
+        <Dialog open={openToggle} onClose={setOpenToggle}>
             <DialogBackdrop className="fixed inset-0 z-50 bg-black/40" />
-            <DialogPanel className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border p-6 shadow-2xl sm:w-full sm:p-8 bg-base-100 text-base-content border-base-200">
+            <DialogPanel data-theme={theme} className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 p-6 shadow-2xl sm:w-full sm:p-8">
                 <div className="w-full h-full bg-base-100 text-base-content">
                 <button 
                     type="button"
                     onClick={setOpenToggle} 
-                    className="absolute right-4 top-4 rounded-md p-1.5 opacity-70 hover:opacity-100 hover:bg-base-200 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="absolute right-4 top-4 rounded-full p-0.5 btn btn-circle btn-neutral btn-xs"
                 >
                     <X size={18} />
                 </button>
@@ -90,7 +90,7 @@ export default function DialogCreate({
                         placeholder="Insert Email..." 
                         required 
                         autoComplete='email'
-                        className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                         />
                     </div>
                     <div className="flex flex-col gap-1.5">
@@ -104,7 +104,7 @@ export default function DialogCreate({
                         placeholder="Insert Name..." 
                         required 
                         autoComplete='username'
-                        className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                         />
                     </div>
                     { role === 'edmin' && (
@@ -116,10 +116,10 @@ export default function DialogCreate({
                             name="role" 
                             id="role" 
                             defaultValue="users"
-                            className="select select-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                            className="select border-2 select-bordered border-black dark:border-white w-full h-10 px-3 text-sm outline-none"
                         >
-                            <option value="petugas" className="bg-base-100 text-base-content">Petugas</option>
-                            <option value="users" className="bg-base-100 text-base-content">Siswa</option>
+                            <option value="petugas" className="">Petugas</option>
+                            <option value="users" className="">Siswa</option>
                         </select>
                         </div>
                     )}
@@ -132,10 +132,10 @@ export default function DialogCreate({
                         name="avatar" 
                         id="avatar" 
                         onChange={handlePreviewAvatar}
-                        className="file-input file-input-bordered file-input-primary w-full text-sm h-10 cursor-pointer" 
+                        className="file-input file-input-neutral w-full shadow-none border-2 border-black dark:border-white file:bg-black dark:file:bg-white  file:text-white dark:file:text-black h-10 cursor-pointer outline-none" 
                         />
                         {avatar && (
-                        <div className="mt-2 overflow-hidden rounded-lg border border-base-300 shadow-inner">
+                        <div className="mt-2 overflow-hidden rounded-lg border-2 border-base-300 shadow-inner">
                             <img className="w-full max-h-40 object-cover aspect-video" src={avatar} alt="avatar preview" />
                         </div>
                         )}
@@ -152,7 +152,7 @@ export default function DialogCreate({
                         required 
                         onChange={handlePasswordChange}
                         autoComplete='new-password'
-                        className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px] "
                         />
                     </div>
                     <button 

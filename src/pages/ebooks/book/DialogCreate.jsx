@@ -110,14 +110,14 @@ export default function DialogCreate({
     };
 
     return (
-        <Dialog data-theme={theme} open={openToggle} onClose={setOpenToggle}>
+        <Dialog open={openToggle} onClose={setOpenToggle}>
             <DialogBackdrop className="fixed inset-0 z-50 bg-black/40" />
-            <DialogPanel className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-base-200 p-6 shadow-2xl sm:w-full sm:p-8 bg-base-100">
+            <DialogPanel data-theme={theme} className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 p-6 shadow-2xl sm:w-full sm:p-8 bg-base-100">
                 <div className="w-full h-full bg-base-100 text-base-content">
                 <button 
                     type="button"
                     onClick={setOpenToggle} 
-                    className="absolute right-4 top-4 rounded-md p-1.5 opacity-70 hover:opacity-100 hover:bg-base-200 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="absolute right-4 top-4 rounded-full p-0.5 btn btn-circle btn-neutral btn-xs"
                 >
                     <X size={18} />
                 </button>
@@ -126,7 +126,7 @@ export default function DialogCreate({
                     CREATE {title}
                     </DialogTitle>
                 </DialogHeader>
-                <div className="overflow-y-auto max-h-[65vh] pr-1"
+                <div className="overflow-y-auto max-h-[65vh] pr-1 shadow-inner"
                 style={{
                     scrollbarWidth: 'thin',
                     scrollbarGutter: 'stable'
@@ -138,7 +138,7 @@ export default function DialogCreate({
                             <span className="text-sm font-medium text-base-content/80">Book Type</span>
                         </label>
                         <select name="bookType" id="bookType" 
-                        className='input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10'
+                        className='select border-2 select-bordered border-black dark:border-white w-full h-10 px-3 text-sm outline-none'
                         defaultValue={bookType} onChange={(e) => setBookType(e.target.value)}>
                             <option value="digital">Digital</option>
                             <option value="academic">Academic</option>
@@ -156,7 +156,7 @@ export default function DialogCreate({
                         id="title" 
                         placeholder="Insert Title..." 
                         required
-                        className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                         />
                     </div>
                     {/* author */}
@@ -169,7 +169,7 @@ export default function DialogCreate({
                         name="author" 
                         id="author" 
                         placeholder="Insert Author..." 
-                        className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                        className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                         />
                     </div>
                     {/* poster */}
@@ -182,7 +182,7 @@ export default function DialogCreate({
                         name="poster" 
                         id="poster" 
                         onChange={handlePreviewPoster}
-                        className="file-input file-input-bordered file-input-primary w-full text-sm h-10 cursor-pointer" 
+                        className="file-input file-input-neutral w-full shadow-none border-2 border-black dark:border-white file:bg-black dark:file:bg-white  file:text-white dark:file:text-black h-10 cursor-pointer outline-none" 
                         />
                         {poster && (
                         <div className="mt-2 overflow-hidden rounded-lg border border-base-300 shadow-inner bg-base-200">
@@ -202,7 +202,7 @@ export default function DialogCreate({
                                 name="pdfFile" 
                                 id="pdfFile" 
                                 onChange={handlePreviewFile}
-                                className="file-input file-input-bordered file-input-accent flex-1 text-sm h-10 cursor-pointer" 
+                                className="file-input file-input-neutral w-full shadow-none border-2 border-black dark:border-white file:bg-black dark:file:bg-white  file:text-white dark:file:text-black h-10 cursor-pointer outline-none" 
                             />
                             {file && (
                                 <a href={file} target="_blank" rel="noreferrer" className="btn btn-neutral h-10 min-h-10 px-3 shadow-sm border border-base-300">
@@ -216,12 +216,12 @@ export default function DialogCreate({
                     { bookType === 'digital' ? (
                     <div className="flex flex-col gap-1.5">
                         <span className="text-sm font-medium text-base-content/80">Categories</span>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-2 border border-base-200 rounded-lg bg-base-200/50">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto p-2 border-2 border-black dark:border-white rounded-lg">
                         {categories?.map((cat) => (
                             <label key={cat.id} className="label cursor-pointer justify-start gap-2 p-1 hover:bg-base-200 rounded transition-colors">
                             <input 
                                 type="checkbox" 
-                                className="checkbox checkbox-primary checkbox-sm"
+                                className="checkbox checkbox-neutral checkbox-sm border-2 border-black dark:border-white"
                                 checked={selectedCategories?.some(item => item?.id === cat?.id)}
                                 onChange={() => handleCheckboxChange(cat)}
                             />
@@ -236,7 +236,7 @@ export default function DialogCreate({
                             <span className="text-sm font-medium text-base-content/80">category</span>
                         </label>
                         <select name="category" id="category" 
-                        className='input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10'>
+                        className='select border-2 select-bordered border-black dark:border-white w-full h-10 px-3 text-sm outline-none'>
                             <option>choose category</option>
                             { categories?.map((item) => (
                                 <option key={item?.id} value={item?.id}>
@@ -253,7 +253,7 @@ export default function DialogCreate({
                             stock<span className="text-error ml-0.5">*</span>
                             </label>
                             <input type="number" name="stock" id="stock" required min={1} defaultValue={1}
-                            className="input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+                            className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                             />
                         </div>
                     ) }
@@ -263,7 +263,7 @@ export default function DialogCreate({
                             <span className="text-sm font-medium text-base-content/80">Supplier</span>
                         </label>
                         <select name="supplier" id="supplier" 
-                        className='input input-bordered w-full h-10 px-3 text-sm bg-base-100 shadow-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10'>
+                        className='select border-2 select-bordered border-black dark:border-white w-full h-10 px-3 text-sm outline-none'>
                             <option>choose supplier</option>
                             { supplier?.map((items) => (
                                 <option 
@@ -277,7 +277,7 @@ export default function DialogCreate({
                     </div>
                     <button 
                         type="submit" 
-                        className="btn btn-primary w-full h-10 mt-4 inline-flex items-center justify-center rounded-lg text-sm font-medium shadow transition-colors"
+                        className="btn btn-neutral w-full h-10 mt-2 inline-flex items-center justify-center rounded-lg text-sm font-medium shadow"
                     >
                         Submit Buku
                     </button>

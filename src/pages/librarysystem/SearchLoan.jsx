@@ -94,7 +94,7 @@ export default function SearchLoan({
         <button
           type="submit"
           disabled={isFetching}
-          className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white px-4 py-2 text-xs font-semibold rounded shadow-sm transition-all flex items-center justify-center min-w-[90px]"
+          className="bg-neutral text-white dark:bg-white dark:text-black px-4 py-2 text-xs font-semibold rounded shadow-sm transition-all flex items-center justify-center min-w-[90px]"
         >
           {isFetching ? <Loader2 className="w-3 h-3 animate-spin" /> : "Cari Data"}
         </button>
@@ -113,16 +113,16 @@ export default function SearchLoan({
                 <p className="font-semibold text-slate-900 dark:text-white">
                   {loan.expand?.loan_id?.expand?.borrower?.name || "Anggota Tanpa Nama"}
                 </p>
-                <p className="text-slate-500 dark:text-gray-400 truncate mt-0.5">
-                  Buku: <span className="font-medium text-slate-700 dark:text-slate-300">{loan.expand?.book_id?.title}</span>
+                <p className="truncate mt-0.5">
+                  Buku: <span className="font-medium">{loan.expand?.book_id?.title}</span>
                 </p>
-                <p className="text-[10px] text-slate-400 mt-0.5">
+                <p className="text-[10px] mt-0.5">
                   ID Transaksi: {loan.id}
                 </p>
               </div>
               <div className="text-right flex-shrink-0">
-                <p className="text-[10px] font-medium text-slate-400">Batas Waktu:</p>
-                <p className="font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">
+                <p className="text-[10px] font-medium">Batas Waktu:</p>
+                <p className="font-semibold mt-0.5">
                   {new Date(loan.due_date).toLocaleDateString("id-ID")}
                 </p>
               </div>
@@ -143,7 +143,7 @@ export default function SearchLoan({
           <p><strong className="text-slate-900 dark:text-white">Judul Buku:</strong> {loanDetailData.book_title}</p>
           <p>
             <strong className="text-slate-900 dark:text-white">Tipe Buku:</strong>{' '}
-            <span className="uppercase font-semibold text-indigo-600 dark:text-indigo-400">
+            <span className="uppercase font-semibold">
               {loanDetailData.bookType}
             </span>
           </p>

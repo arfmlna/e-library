@@ -2,7 +2,7 @@ import { lazy, useEffect, useState } from 'react'
 import { pb } from '@/utils/pocketbase'
 import { FaPeopleGroup } from 'react-icons/fa6'
 import { formatDate, timeAgo } from '@/constants/dateFormat'
-import { ChartColumnStacked, UserRoundPlus, UserRoundX } from 'lucide-react'
+import { Calendar, CalendarMinus, CalendarPlus, ChartColumnStacked, UserRoundPlus, UserRoundX } from 'lucide-react'
 import Swal from 'sweetalert2'
 
 const LayoutDashboard = lazy(() => import('@/components/ui/LayoutDashboard'))
@@ -227,17 +227,17 @@ export default function TemplateEBook({
             setSelectedIds={setSearchItem}
             >
                 <div className="flex justify-end gap-2 md:gap-5">
-                    <button className='btn-sm md:btn-md btn btn-success' onClick={() => setOpenToggle(true)}>
-                        <UserRoundPlus  />
+                    <button className='px-4 py-2 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' onClick={() => setOpenToggle(true)}>
+                        <CalendarPlus  />
                     </button>
-                    <button className='btn-sm md:btn-md btn btn-error' onClick={() => handleDelete()}>
-                        <UserRoundX />
+                    <button className='px-4 py-2 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' onClick={() => handleDelete()}>
+                        <CalendarMinus />
                     </button>
                 </div>
                 { fullData?.items?.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-20 text-gray-500">
-                    <FaPeopleGroup className='w-16 h-16 opacity-20 mb-4' />
-                    <p className="text-xl font-semibold">Petugas "{searchTerm}" tidak ditemukan</p>
+                    <Calendar className='w-16 h-16 opacity-20 mb-4' />
+                    <p className="text-xl font-semibold">Agenda "{searchTerm}" tidak ditemukan</p>
                     <p className="text-sm">Coba kata kunci lain atau periksa ejaan Anda.</p>
                     </div>
                 ) : (

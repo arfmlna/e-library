@@ -33,6 +33,8 @@ export default function AdminVerificationPage() {
                     verifId: verifData?.id || null,
                     users_type: verifData?.users_type || 'student',
                     no_identity: verifData?.no_identity || '',
+                    class: verifData?.class || '',
+                    jurusan: verifData?.jurusan || '',
                     proof_identity: verifData?.proof_identity || null,
                     verifRecord: verifData || null 
                 };
