@@ -1,3 +1,4 @@
+import Loading from "@/components/ui/Loading";
 import { pb } from "@/utils/pocketbase";
 import { History } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -59,21 +60,17 @@ export default function ReadsHistory() {
         loadData();
     }, [userId]);
 
-    // Kalkulasi statistik dari data yang berhasil dimuat
-    const totalBukuUnik = reports.length;
-    const totalSeluruhMembaca = reports.reduce((acc, curr) => acc + (curr.totalReads || 0), 0);
-
     if (loading) {
         return (
-            <div className="p-8 text-center font-medium animate-pulse opacity-70">
-                Memuat riwayat membaca digital...
+            <div className="flex h-[90vh] items-center">
+                <Loading />
             </div>
         );
     }
 
     return (
         <div className="max-w-7xl w-full mx-auto p-4 md:p-6 ">
-            <div className="flex flex-row gap-3 h-full items-center my-3">
+            <div className="flex flex-row gap-3 h-full items-center my-5">
                 <div className="p-2 border-2 border-black dark:border-white text-black dark:text-white rounded-lg">
                     <History className="animate-accordion-down" size={20} />
                 </div>
@@ -83,18 +80,6 @@ export default function ReadsHistory() {
                 </div>
             </div>
             <div className="space-y-6">
-                <div className="grid grid-cols-2 gap-4">
-                    <div className="border-2 p-4 rounded-xl">
-                        <p className="text-xs uppercase font-medium opacity-75">Koleksi Buku</p>
-                        <p className="text-2xl font-semibold mt-1">{totalBukuUnik} Judul</p>
-                    </div>
-                    <div className="border-2 p-4 rounded-xl">
-                        <p className="text-xs uppercase font-medium opacity-75">Total Dibaca</p>
-                        <p className="text-2xl font-semibold mt-1">{totalSeluruhMembaca} Kali</p>
-                    </div>
-                </div>
-
-                {/* Kontainer Daftar Riwayat */}
                 <div className="overflow-x-auto border-2 rounded-xl">
                     <table className="min-w-full divide-y text-sm">
                         <thead>

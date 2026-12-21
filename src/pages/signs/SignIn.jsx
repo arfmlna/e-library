@@ -118,7 +118,7 @@ export default function SignIn() {
                         `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
                     );
 
-                    // if (!popupRef.current) throw new Error('popup_blocked');
+                    if (!popupRef.current) throw new Error('popup_blocked');
 
                     
                     popupCheckRef.current = setInterval(() => {
@@ -154,7 +154,11 @@ export default function SignIn() {
 
             if (authData?.token) {
                 cancelledRef.current = false;
-                logs(authData.record.id, 'login', 'google');
+                logs(
+                    authData.record.id, 
+                    authData.meta?.isNew ? 'register' : 'login', 
+                    'google'
+                );
                 setTimeout(() => {
                     window.location.href = "/";
                 }, 2000);
@@ -180,9 +184,9 @@ export default function SignIn() {
                         : 'Login Account Gagal ❌',
                 icon: cancelled ? 'info' : 'error',
                 confirmButtonText: 'OK'
-            });
-            if (import.meta.env.DEV) {       
-                console.error(error);
+            });  
+            if (import.meta.env.DEV) {
+                console.error(error.originalError);
             }
         } finally {
             clearInterval(popupCheckRef.current);
@@ -266,19 +270,40 @@ export default function SignIn() {
 
                     {/* Tombol Aksi Utama */}
                     <div className="space-y-3">
-                        <button className="btn btn-primary w-full font-semibold shadow-md" type="submit">
+                        <button className="btn btn-neutral w-full font-semibold shadow-md" type="submit">
                             Submit
                         </button>
                         
-                        {/* <button 
+                        <button 
                             type="button"
                             onClick={() => setShowBtnLogin(!showBtnLogin)} 
                             className="btn btn-outline btn-sm w-full font-medium"
                         >
                             {showBtnLogin ? 'Sembunyikan Metode Lainnya' : 'Metode Lainnya'}
-                        </button> */}
+                        </button>
                     </div>
                 </form>
+                <div className={`transition-all duration-300 ease-in-out 
+                    ${showBtnLogin ? 
+                        'opacity-100 max-h-24 mt-6 pt-4 border-t border-base-300' : 
+                        'opacity-0 max-h-0 overflow-hidden pointer-events-none'}`}>
+                    <div className="flex flex-col gap-3">
+                        <button 
+                            type="button"
+                            className="btn btn-outline w-full flex items-center justify-center gap-2 border-base-300 hover:bg-base-200" 
+                            onClick={() => OAuthGoogle()}
+                        >
+                            <svg aria-label="Google logo" width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                                <path d="m0 0H512V512H0" fill="none"></path> {/* Diperbaiki ke fill="none" agar transparan mengikuti tema */}
+                                <path fill="#34a853" d="M153 292c30 82 118 95 171 60h62v48A192 192 0 0190 341"></path>
+                                <path fill="#4285f4" d="m386 400a140 175 0 0053-179H260v74h102q-7 37-38 57"></path>
+                                <path fill="#fbbc02" d="m90 341a208 200 0 010-171l63 49q-12 37 0 73"></path>
+                                <path fill="#ea4335" d="m153 219c22-69 116-109 179-50l55-54c-78-75-230-72-297 55"></path>
+                            </svg>
+                            <span>Masuk dengan Google</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     )

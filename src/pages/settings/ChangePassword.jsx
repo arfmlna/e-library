@@ -98,7 +98,7 @@ export default function ChangePassword() {
     }
 
     return (
-        <div className="w-full flex flex-col justify-center items-center px-4 min-[50vh] mt-5 md:mt-0">
+        <div className="w-full flex flex-col justify-center items-center px-4 min-[50vh] mt-5">
         <div className="card w-full max-w-md bg-base-100 shadow-xl border border-base-300 mb-10">
             <div className="card-body p-6 md:p-8">
             <div className="flex items-center gap-3 border-b border-base-300 pb-4 mb-6">

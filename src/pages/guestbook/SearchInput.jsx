@@ -21,14 +21,21 @@ export default function SearchInput({
   onSelectData, 
   valueNama, 
   valueNomor, 
+  valueCardID,
   valueInstansi,
   onReset 
 }) {
   const [keyword, setKeyword] = useState('');
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    if (!valueNama) {
+      setKeyword('');
+    }
+  }, [valueNama]);
 
   const debouncedKeyword = useDebounce(keyword, 400);
-  const isSearchValid = debouncedKeyword.trim().length >= 2
+  const isSearchValid = debouncedKeyword.trim().length >= 2 && !valueNama;
 
   const { 
     data: results = [], 
@@ -40,7 +47,7 @@ export default function SearchInput({
       const filters = [];
 
       if (debouncedKeyword.trim()) filters.push(`(id ~ "${debouncedKeyword}" || name ~ "${debouncedKeyword}")`)
-      if (peran) { filters.push(`verification_via_users.users_type = "${peran}"`)}
+      if (peran) { filters.push(`verification_via_users.users_type ?= "${peran}"`)}
 
       const finalFilterString = filters.join(' && ');
       const records = await pb.collection('users').getList(1, 10, {
@@ -66,7 +73,7 @@ export default function SearchInput({
             placeholder="Masukkan nama lengkap Anda" 
             className="input input-bordered w-full bg-transparent text-sm focus:outline-neutral-400 border-neutral-300 dark:border-neutral-700 text-black dark:text-white"
             value={valueNama}
-            onChange={(e) => onSelectData({ nama: e.target.value, nomor_induk: valueNomor, instansi: valueInstansi })}
+            onChange={(e) => onSelectData({ nama: e.target.value, cardID: valueCardID, instansi: valueInstansi })}
           />
         </div>
         <div>
@@ -74,11 +81,13 @@ export default function SearchInput({
           <input 
             name="no_identitas" 
             id="no_identitas" 
-            required 
+            required
+            minLength={16} 
+            maxLength={16}
             placeholder='masukan nomor identitas'
             className='input input-bordered w-full bg-transparent text-sm focus:outline-neutral-400 border-neutral-300 dark:border-neutral-700 text-black dark:text-white' 
-            value={valueNomor}
-            onChange={(e) => onSelectData({ nama: valueNama, nomor_induk: e.target.value, instansi: valueInstansi })}
+            value={valueCardID}
+            onChange={(e) => onSelectData({ nama: valueNama, cardID: e.target.value, instansi: valueInstansi })}
           />
         </div>
         <div>
@@ -90,7 +99,7 @@ export default function SearchInput({
             placeholder='masukan asal instansi'
             className='input input-bordered w-full bg-transparent text-sm focus:outline-neutral-400 border-neutral-300 dark:border-neutral-700 text-black dark:text-white' 
             value={valueInstansi}
-            onChange={(e) => onSelectData({ nama: valueNama, nomor_induk: valueNomor, instansi: e.target.value })}
+            onChange={(e) => onSelectData({ nama: valueNama, cardID: valueCardID, instansi: e.target.value })}
           />
         </div>
       </div>
@@ -107,8 +116,13 @@ export default function SearchInput({
             placeholder="Ketik nama untuk mencari..." 
             className="input input-bordered w-full bg-transparent text-sm focus:outline-neutral-400 border-neutral-300 dark:border-neutral-700 text-black dark:text-white pr-10"
             value={valueNama || keyword}
+            onFocus={() => setIsOpen(true)}
             onChange={(e) => {
+              if (valueNama) {
+                onReset();
+              }
               setKeyword(e.target.value)
+              setIsOpen(true);
             }}
           />
           {isDataLoading && (
@@ -119,6 +133,7 @@ export default function SearchInput({
               type="button" 
               onClick={() => { 
                 setKeyword(''); 
+                setIsOpen(false);
                 onReset(); 
               }}
               className="absolute right-3 text-xs text-neutral-400 hover:text-black dark:hover:text-white underline"
@@ -128,11 +143,13 @@ export default function SearchInput({
           )}
         </div>
 
-        {/* Dropdown Hasil Pencarian Banyak List */}
         {isOpen && results.length > 0 && !valueNama && (
           <div className="absolute z-10 w-full bg-white dark:bg-black text-black dark:text-white border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-lg max-h-48 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-900">
             {results.map((item) => {
-              const verification = item.expand?.['verification_via_users']?.[0] || {};
+              const rawVerification = item.expand?.verification_via_users;
+              const verification = Array.isArray(rawVerification) 
+              ? rawVerification[0] || {} 
+              : rawVerification || {};
               return(
                 <button
                   key={item.id}
@@ -143,8 +160,8 @@ export default function SearchInput({
                       nama: item.name, 
                       nomor_induk: item.id, 
                       instansi: 'SMKN 4 Tasikmalaya',
-                      kelas: item.expand.verification_via_users.class,
-                      jurusan: item.expand.verification_via_users.jurusan, 
+                      kelas: verification.class || '',
+                      jurusan: verification.jurusan || '', 
                     });
                     setIsOpen(false);
                   }}
@@ -156,7 +173,6 @@ export default function SearchInput({
           </div>
         )}
 
-        {/* Info jika tidak ditemukan */}
         {isOpen && keyword.trim().length >= 2 && results.length === 0 && !isDataLoading && !valueNama && (
           <div className="absolute z-10 w-full bg-white dark:bg-black border border-neutral-200 dark:border-neutral-800 rounded-lg p-3 shadow-lg">
             <span className="text-xs text-neutral-500 dark:text-neutral-400 block p-1">
@@ -166,7 +182,6 @@ export default function SearchInput({
         )}
       </div>
 
-      {/* Input Nomor Induk Terkunci (Read-Only) */}
       {valueNama && (
         <div>
           <label className="label text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase">

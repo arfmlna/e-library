@@ -199,7 +199,6 @@ export default function TemplateControl({
                     >
                         <UserRoundPlus  />
                     </button>
-
                     { role === 'edmin' && (
                         <>
                             <button 
@@ -216,7 +215,6 @@ export default function TemplateControl({
                             </button>
                         </>
                     ) }
-                    
                 </div>
                 { fullData?.items?.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-20 text-gray-500">
@@ -225,21 +223,22 @@ export default function TemplateControl({
                     <p className="text-sm">Coba kata kunci lain atau periksa ejaan Anda.</p>
                     </div>
                 ) : (
-                    <div className="w-full gap-5 justify-center overflow-x-auto pb-20">
+                    <div className="w-full gap-5 overflow-x-auto pb-20">
                         {/* desktop */}
                         <table className="hidden md:table shadow-md">
                         <thead>
                             <tr>
                                 { role === 'edmin' && (
-                                    <th>
+                                    <th className='w-24'>
                                         <label>
                                         <input type="checkbox" className="checkbox" onChange={handleCheckAll} checked={selectedIds?.length === fullData?.items?.length && fullData?.items?.length > 0} />
                                         </label>
                                     </th>
                                 )}
                                 <th>Name</th>
-                                <th>No. Identitas</th>
-                                <th>Type Users</th>
+                                <th>Kode</th>
+                                {/* <th>No. Identitas</th> */}
+                                {/* <th>Type Users</th> */}
                                 { role === 'edmin' && (
                                     <th>Position</th>
                                 ) }
@@ -284,7 +283,8 @@ export default function TemplateControl({
                                             </div>
                                         </div>
                                     </td>
-                                    <td className='uppercase'>
+                                    <td>{data?.id}</td>
+                                    {/* <td className='uppercase'>
                                         <button onClick={() => setShowNOID({ status: true, data: data, verifData: verifData })} 
                                         className={`
                                             ${verifData?.no_identity ? 
@@ -292,8 +292,8 @@ export default function TemplateControl({
                                             'text-slate-500'}`}>
                                             {verifData?.no_identity || 'N/A'}
                                         </button>
-                                    </td>
-                                    <td className='capitalize'>
+                                    </td> */}
+                                    {/* <td className='capitalize'>
                                         <span className={`px-1.5 py-0.5 border-be-2 text-xs rounded-sm 
                                             ${verifData?.users_type === 'student' ? 
                                                 'border-blue-500' 
@@ -302,7 +302,7 @@ export default function TemplateControl({
                                             :   'border-slate-400'}`}>
                                             {verifData?.users_type || 'Unknow'}
                                         </span>
-                                    </td>
+                                    </td> */}
                                     { role === 'edmin' && (
                                         <td className='capitalize'>
                                             <span className={`px-1.5 py-0.5 border-be-2 text-xs rounded-sm 
@@ -315,7 +315,7 @@ export default function TemplateControl({
                                             </span>
                                         </td>
                                     ) }
-                                    <th>
+                                    <th className='text-end'>
                                         <button className="btn btn-neutral btn-xs" onClick={() => setOpenDetail((prev) => ({ ...prev, status: true, data: data }))}>details</button>
                                     </th>
                                 </tr>

@@ -19,7 +19,7 @@ export default function TopUsersList() {
     });
 
     const getAvatarUrl = (userId, filename) => {
-        if (!filename) return `https://dicebear.com{userId}`;
+        if (!filename) return `/anonim.jpg`;
         return `${pb.baseURL}/api/files/_pb_users_auth_/${userId}/${filename}`;
     };
 

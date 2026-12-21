@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import PocketBase from 'pocketbase';
 import ReportStats from './ReportStats';
 import ReportFilters from './ReportFilters';
 import ReportTable from './ReportTable';
@@ -34,15 +33,14 @@ export default function LoanReport() {
             const records = await pb.collection('loan_details').getFullList({
                 filter: filterQueries.join(' && '),
                 sort: '-created',
-                expand: 'loan_id.borrower.verification_via_users,book_id,fines_via_loan_detail'
+                expand: 'loan_id.borrower.verification_via_users,book_id,fines_via_loan_detail_id',
             });
 
             const formatted = records.map((detail) => {
                 const loan = detail.expand?.loan_id;
-                const fineRecord = detail.expand?.fines_via_loan_detail?.[0];
-                const currentUsersType = loan?.expand?.borrower?.expand?.verification_via_users?.users_type || 'student';
-                const studentClass = loan?.expand?.borrower?.expand?.verification_via_users?.class;
-                const studentMajor = loan?.expand?.borrower?.expand?.verification_via_users?.jurusan;
+                const verification = loan?.expand?.borrower?.expand?.verification_via_users;
+                const fines = detail.expand?.fines_via_loan_detail_id || [];
+                const totalFine = fines.reduce((sum, f) => sum + (Number(f.amount) || 0), 0);
 
                 return {
                     id: detail.id,
@@ -52,11 +50,11 @@ export default function LoanReport() {
                     dueDate: detail.due_date?.substring(0, 10) || '-',
                     returnDate: detail.return_date?.substring(0, 10) || '-',
                     status: detail.status,
-                    fine: fineRecord ? `Rp ${fineRecord.amount.toLocaleString('id-ID')}` : '-',
-                    fineStatus: fineRecord?.status || '-',
-                    usersType: currentUsersType,
-                    class: studentClass || '-',
-                    major: studentMajor || '-',
+                    fine: fines.length > 0 ? `Rp ${totalFine.toLocaleString('id-ID')}` : '-',
+                    fineStatus: fines.length > 0 && fines.every((f) => f.status === 'paid') ? 'paid' : 'unpaid',
+                    usersType: verification?.users_type || 'student',
+                    class: verification?.class || '-',
+                    major: verification?.jurusan || '-',
                 };
             });
             setReports(formatted);

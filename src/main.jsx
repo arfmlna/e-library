@@ -99,17 +99,17 @@ const LoadingFull = () => (
 
 const ProtectedRoute = () => {
   const isValid = pb?.authStore?.isValid;
-  // const record = pb?.authStore?.record;
+  const record = pb?.authStore?.record;
 
   if (!isValid) {
     return <Navigate to="/home" replace />;
   }
 
-  // if (record?.role === 'users' && (record?.status !== 'verified')) {
-  //   if (window.location.pathname !== '/verification') {
-  //     return <Navigate to="/verification" replace />;
-  //   }
-  // }
+  if (record?.role === 'users' && (record?.status !== 'verified')) {
+    if (window.location.pathname !== '/verification') {
+      return <Navigate to="/verification" replace />;
+    }
+  }
   return <Outlet />;
 };
 
@@ -137,17 +137,15 @@ createRoot(document.getElementById('root')).render(
           <ConfigProvider>
             <Theme>
               <Routes>
-                {/* 1. LOGIKA PENGALIHAN UTAMA DI PATH AKAR */}
                 <Route path="/" element={
                   !pb?.authStore?.isValid ? ( 
                     <Navigate to="/home" replace />
                   ) : pb.authStore.record?.role === 'users' ? ( 
-                    // (pb.authStore.record?.status !== 'verified') ? (
-                    //   <Navigate to="/verification" replace />
-                    // ) : 
-                    // (
+                    (pb.authStore.record?.status !== 'verified') ? (
+                      <Navigate to="/verification" replace />
+                    ) : (
                       <Navigate to="/downloads" replace /> 
-                    // )
+                    )
                   ) : pb.authStore.record?.role === 'petugas' || pb.authStore.record?.role === 'edmin' ? ( 
                     <Navigate to="/dashboard" replace /> 
                   ) : ( 
