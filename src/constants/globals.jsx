@@ -78,22 +78,6 @@ export const saveBookToOffline = async (book, userId) => {
 
         const downloadPromises = [];
 
-        // if (pdfFile && typeof pdfFile === 'string' && pdfFile.trim() !== '') {
-        //     const fileUrl = pb.files.getURL(book, pdfFile); 
-
-        //     downloadPromises.push(
-        //         fetch(fileUrl, { mode: 'cors' })
-        //             .then(async (res) => {
-        //                 if (!res.ok) throw new Error(`HTTP error! Status: ${res.status}`);
-        //                 const rawBlob = await res.blob();
-        //                 bookData.pdfBlob = await encryptBlob(rawBlob, cryptoKey);
-        //             })
-        //             .catch((e) => {
-        //                 throw new Error(`Gagal mengunduh PDF: ${e.message}`);
-        //             })
-        //     );
-        // }
-
         if (pdfFile && typeof pdfFile === 'string' && pdfFile.trim() !== '') {
             const fileUrl = pb.files.getURL(book, pdfFile);
 

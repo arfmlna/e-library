@@ -1,79 +1,123 @@
-import React, { useState, useEffect } from 'react';
-import TopBooksTable from './TopBooksTable';
-import { pb } from '@/utils/pocketbase';
+import React, { lazy, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Layers, Medal } from 'lucide-react';
+import { fetchTopBorrowedBooks } from '@/utils/getTopsBook';
 
-export default function TopBooksReport() {
-    const [topBooks, setTopBooks] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [limitFilter, setLimitFilter] = useState(5); // Default menampilkan Top 5
+const Loading = lazy(() => import('@/components/ui/Loading'))
+const Error = lazy(() => import('@/components/ui/Error'))
+const Poster = lazy(() => import('@/components/book/Poster'))
+const NotFound = lazy(() => import('@/components/ui/NotFound'))
 
-    useEffect(() => {
-        const fetchTopBorrowedBooks = async () => {
-            setLoading(true);
-            try {
-                const records = await pb.collection('loan_details').getFullList({
-                    expand: 'book_id'
-                });
+export default function TopBorrowedBooks() {
+    const [limitFilter, setLimitFilter] = useState(5);
 
-                const bookCountMap = records.reduce((acc, current) => {
-                    const book = current.expand?.book_id;
-                    if (!book) return acc;
+    const { data: topBooks = [], isLoading, refetch, error } = useQuery({
+        queryKey: ['topBorrowedBooks', limitFilter],
+        queryFn: () => fetchTopBorrowedBooks(limitFilter),
+    });
 
-                    if (!acc[book.id]) {
-                    acc[book.id] = {
-                        id: book.id,
-                        title: book.title,
-                        type: book.type === 'academic' ? 'Akademik' : 'Non-Akademik',
-                        borrowCount: 0
-                    };
-                    }
-                    acc[book.id].borrowCount += 1;
-                    return acc;
-                }, {});
+    const getOrdinal = (n) => {
+        const s = ["th", "st", "nd", "rd"];
+        const v = n % 100;
+        return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    };
 
-                const sortedBooks = Object.values(bookCountMap)
-                    .sort((a, b) => b.borrowCount - a.borrowCount)
-                    .slice(0, parseInt(limitFilter, 10));
-
-                setTopBooks(sortedBooks);
-            } catch (error) {
-                if (import.meta.env.DEV) {       
-                    console.error("Gagal menghitung statistik buku terpopuler:", error);
-                }
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchTopBorrowedBooks();
-    }, [limitFilter]);
+    // Styling badge peringkat 1, 2, 3
+    const getRankBadge = (index) => {
+        const i = index + 1
+        if (index === 0) return <div className="badge badge-warning pb-6 pt-3 gap-0.5 font-bold text-xs">🥇 {getOrdinal(i)}</div>;
+        if (index === 1) return <div className="badge badge-neutral pb-6 pt-3 gap-0.5 font-bold text-xs bg-slate-300 text-slate-800 border-none">🥈 {getOrdinal(i)}</div>;
+        if (index === 2) return <div className="badge badge-accent pb-6 pt-3 gap-0.5 font-bold text-xs bg-amber-600 text-white border-none">🥉 {getOrdinal(i)}</div>;
+        return <div className="badge badge-ghost font-semibold text-xs text-base-content/60">{getOrdinal(i)}</div>;
+    };
 
     return (
-        <div className="p-6">
-        {/* HEADER */}
-        <div className="flex justify-between items-center mb-6">
-            <div>
-            <h1 className="text-2xl font-bold">Laporan Buku Terpopuler (Top Borrowed)</h1>
-            <p className="text-sm">Analisis statistik buku yang paling sering dipinjam oleh anggota.</p>
-            </div>
+        <div className="mx-3 md:mx-0 flex justify-center">
+            <div className="w-full max-w-7xl bg-base-100 mx-auto my-6">
+                <div className="p-5 md:p-6">
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-base-300 pb-4 mb-5">
+                        <div className="flex items-center gap-2">
+                            <div className="p-2 border-2 border-black dark:border-white text-black dark:text-white rounded-lg">
+                                <Medal className="animate-accordion-down" size={20} />
+                            </div>
+                            <div className="">
+                                <h2 className="text-lg font-bold tracking-wide uppercase">Top Buku Terlaris</h2>
+                                <p className="text-xs opacity-60">Buku fisik yang sering dipinjam siswa di perpustakaan</p>
+                            </div>
+                        </div>
+                        <select 
+                            className="select select-bordered select-sm font-semibold focus:select-primary"
+                            value={limitFilter}
+                            onChange={(e) => setLimitFilter(Number(e.target.value))}
+                        >
+                            <option value={5}>Tampilkan 5</option>
+                            <option value={10}>Tampilkan 10</option>
+                            <option value={20}>Tampilkan 20</option>
+                        </select>
+                    </div>
+                    { isLoading ? <Loading variant='list' count={7} /> : error ? <Error refetch={refetch} variant='card' /> : 
+                        topBooks.length === 0 ? (
+                            <NotFound
+                            message='Belum ada riwayat peminjaman buku.'
+                            />
+                        ) : (
+                            <div className="overflow-x-auto w-full shadow-xl">
+                                <table className="table table-zebra w-full align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th className="w-16 text-center">Rank</th>
+                                            <th>Buku</th>
+                                            <th className="text-center w-32">Total Dipinjam</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {topBooks.map((book, index) => (
+                                            <tr key={book.id} className="hover:bg-base-200/50 transition-colors">
+                                                {/* Kolom Peringkat */}
+                                                <td className="text-center">
+                                                    {getRankBadge(index)}
+                                                </td>
+                                                
+                                                {/* Kolom Detail Buku */}
+                                                <td>
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="avatar">
+                                                            <div className="mask mask-squircle w-11 h-14 bg-base-300 shadow-sm">
+                                                                <Poster
+                                                                data={book}
+                                                                width={50}
+                                                                height={50}
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                        <div className='flex flex-col gap-0.5'>
+                                                            <div className="font-bold text-sm max-w-[150px] sm:max-w-xs truncate md:overflow-visible">
+                                                                {book.title}
+                                                            </div>
+                                                            <div className="text-[11px] opacity-50 flex items-center gap-1 mt-0.5">
+                                                                <Layers size={10} /> {book.type}
+                                                            </div>
+                                                            <span className="block w-fit text-[12px] px-1.5 py-1 mt-0.5 rounded-md">
+                                                                {book.id}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </td>
 
-            {/* FILTER LIMIT */}
-            <div className="flex items-center gap-2">
-                <label className="text-xs font-semibold">Tampilkan:</label>
-                <select 
-                    value={limitFilter} 
-                    onChange={(e) => setLimitFilter(e.target.value)} 
-                    className="select select-bordered select-sm [color-scheme:light]"
-                >
-                    <option value="5">Top 5 Buku</option>
-                    <option value="10">Top 10 Buku</option>
-                    <option value="20">Top 20 Buku</option>
-                </select>
+                                                <td className="text-center font-mono font-bold">
+                                                    <span className="px-2 py-1 rounded-md bg-gray-800 text-white dark:bg-gray-300 dark:text-black text-xs">
+                                                        {book.readersCount} Kali
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )
+                    }
+                </div>
             </div>
-        </div>
-
-        {/* TABEL DATA */}
-        <TopBooksTable books={topBooks} loading={loading} />
         </div>
     );
 }

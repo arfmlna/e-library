@@ -23,7 +23,8 @@ export default function TemplateControl({
     searchItem, 
     setSearchItem, 
     setPage, 
-    searchTerm 
+    searchTerm,
+    permittedRole 
 }) {
     const [selectedIds, setSelectedIds] = useState([]);
     const [openToggle, setOpenToggle] = useState(false)
@@ -157,6 +158,7 @@ export default function TemplateControl({
             setOpenToggle={handleToggleClose} 
             handlePreviewAvatar={handlePreviewAvatar} 
             avatar={avatar} 
+            permittedRole={permittedRole}
             />
 
             <DialogUpdate 
@@ -170,6 +172,7 @@ export default function TemplateControl({
             handlePreviewAvatar={handlePreviewAvatar} 
             avatar={avatar} 
             setAvatar={setAvatar}
+            permittedRole={permittedRole}
             />
 
             <DialogDetail 
@@ -199,22 +202,18 @@ export default function TemplateControl({
                     >
                         <UserRoundPlus  />
                     </button>
-                    { role === 'edmin' && (
-                        <>
-                            <button 
-                                className='px-2.5 py-1 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
-                                onClick={() => handleDelete()}
-                            >
-                                <UserRoundX />
-                            </button>
-                            <button 
-                                className='px-2.5 py-1 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
-                                onClick={() => setShowBatch(true)}
-                            >
-                                <CloudUpload />
-                            </button>
-                        </>
-                    ) }
+                    <button 
+                        className='px-2.5 py-1 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
+                        onClick={() => handleDelete()}
+                    >
+                        <UserRoundX />
+                    </button>
+                    <button 
+                        className='px-2.5 py-1 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
+                        onClick={() => setShowBatch(true)}
+                    >
+                        <CloudUpload />
+                    </button>
                 </div>
                 { fullData?.items?.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-20 text-gray-500">
@@ -224,24 +223,17 @@ export default function TemplateControl({
                     </div>
                 ) : (
                     <div className="w-full gap-5 overflow-x-auto pb-20">
-                        {/* desktop */}
                         <table className="hidden md:table shadow-md">
                         <thead>
                             <tr>
-                                { role === 'edmin' && (
-                                    <th className='w-24'>
-                                        <label>
-                                        <input type="checkbox" className="checkbox" onChange={handleCheckAll} checked={selectedIds?.length === fullData?.items?.length && fullData?.items?.length > 0} />
-                                        </label>
-                                    </th>
-                                )}
+                                <th className='w-24'>
+                                    <label>
+                                    <input type="checkbox" className="checkbox" onChange={handleCheckAll} checked={selectedIds?.length === fullData?.items?.length && fullData?.items?.length > 0} />
+                                    </label>
+                                </th>
                                 <th>Name</th>
                                 <th>Kode</th>
-                                {/* <th>No. Identitas</th> */}
-                                {/* <th>Type Users</th> */}
-                                { role === 'edmin' && (
-                                    <th>Position</th>
-                                ) }
+                                <th>Position</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -251,13 +243,11 @@ export default function TemplateControl({
                             const verifData = data?.expand?.verification_via_users
                             return (
                                 <tr key={data.id}>
-                                    { role === 'edmin' && (
-                                        <th>
-                                            <label>
-                                            <input type="checkbox" className="checkbox" checked={selectedIds.includes(data.id)} onChange={() => handleCheckItem(data.id)} />
-                                            </label>
-                                        </th>
-                                    )}
+                                    <th>
+                                        <label>
+                                        <input type="checkbox" className="checkbox" checked={selectedIds.includes(data.id)} onChange={() => handleCheckItem(data.id)} />
+                                        </label>
+                                    </th>
                                     <td className='w-48 truncate'>
                                         <div className="flex items-center gap-3">
                                             <div className="avatar outline-2 rounded-2xl">
@@ -284,37 +274,16 @@ export default function TemplateControl({
                                         </div>
                                     </td>
                                     <td>{data?.id}</td>
-                                    {/* <td className='uppercase'>
-                                        <button onClick={() => setShowNOID({ status: true, data: data, verifData: verifData })} 
-                                        className={`
-                                            ${verifData?.no_identity ? 
-                                            'text-black dark:text-white' : 
-                                            'text-slate-500'}`}>
-                                            {verifData?.no_identity || 'N/A'}
-                                        </button>
-                                    </td> */}
-                                    {/* <td className='capitalize'>
+                                    <td className='capitalize'>
                                         <span className={`px-1.5 py-0.5 border-be-2 text-xs rounded-sm 
-                                            ${verifData?.users_type === 'student' ? 
-                                                'border-blue-500' 
-                                            : verifData?.users_type === 'teacher' ?  
-                                                'border-green-600'
-                                            :   'border-slate-400'}`}>
-                                            {verifData?.users_type || 'Unknow'}
+                                            ${data.role === 'users' ? 
+                                                'border-blue-500' : 
+                                            data.role === 'petugas' ?
+                                                'border-yellow-300'
+                                            :   'border-red-500'}`}>
+                                            {data?.role}
                                         </span>
-                                    </td> */}
-                                    { role === 'edmin' && (
-                                        <td className='capitalize'>
-                                            <span className={`px-1.5 py-0.5 border-be-2 text-xs rounded-sm 
-                                                ${data.role === 'users' ? 
-                                                    'border-blue-500' : 
-                                                data.role === 'petugas' ?
-                                                    'border-yellow-300'
-                                                :   'border-red-500'}`}>
-                                                {data?.role}
-                                            </span>
-                                        </td>
-                                    ) }
+                                    </td>
                                     <th className='text-end'>
                                         <button className="btn btn-neutral btn-xs" onClick={() => setOpenDetail((prev) => ({ ...prev, status: true, data: data }))}>details</button>
                                     </th>
@@ -328,13 +297,11 @@ export default function TemplateControl({
                         <table className="table md:hidden shadow-md">
                             <thead>
                                 <tr>
-                                    { role === 'edmin' && (
-                                        <th>
-                                            <label>
-                                            <input type="checkbox" className="checkbox" onChange={handleCheckAll} checked={selectedIds?.length === fullData?.items?.length && fullData?.items?.length > 0} />
-                                            </label>
-                                        </th>
-                                    )}
+                                    <th>
+                                        <label>
+                                        <input type="checkbox" className="checkbox" onChange={handleCheckAll} checked={selectedIds?.length === fullData?.items?.length && fullData?.items?.length > 0} />
+                                        </label>
+                                    </th>
                                     <th>Name</th>
                                     <th></th>
                                 </tr>
@@ -344,13 +311,11 @@ export default function TemplateControl({
                                 const avatarUrl = pb.files.getURL(data, data.avatar)
                                 return (
                                     <tr key={data.id}>
-                                        { role === 'edmin' && (
-                                            <th>
-                                                <label>
-                                                <input type="checkbox" className="checkbox" checked={selectedIds.includes(data.id)} onChange={() => handleCheckItem(data.id)} />
-                                                </label>
-                                            </th>
-                                        )}
+                                        <th>
+                                            <label>
+                                            <input type="checkbox" className="checkbox" checked={selectedIds.includes(data.id)} onChange={() => handleCheckItem(data.id)} />
+                                            </label>
+                                        </th>
                                         <td>
                                             <div className="flex items-center gap-3">
                                                 <div className="avatar flex flex-col">

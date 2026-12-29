@@ -6,6 +6,8 @@ import React from 'react'
 
 export default function Dashboard() {
 
+  const userRole = pb.authStore.record.role
+
   const { data: DashInfo } = useQuery({
     queryKey: ['dashboard-info'],
     queryFn: async () => {
@@ -19,43 +21,53 @@ export default function Dashboard() {
   const iconList = [
     {
       id: 1,
-      icon: <Users size={iconSize} className='text-5xl' />
+      icon: <Users size={iconSize} className='text-5xl' />,
+      role: ["edmin", "petugas"]
     },
     {
       id: 2,
-      icon: <UserCheck size={iconSize} className='text-5xl' />
+      icon: <UserCheck size={iconSize} className='text-5xl' />,
+      role: ["edmin", "petugas"]
     },
     {
       id: 3,
-      icon: <UserCog size={iconSize} className='text-5xl' />
+      icon: <UserCog size={iconSize} className='text-5xl' />,
+      role: ["edmin", "petugas"]
     },
     {
       id: 4,
-      icon: <UserRoundCheck size={iconSize} className='text-5xl' />
+      icon: <UserRoundCheck size={iconSize} className='text-5xl' />,
+      role: ["edmin", "petugas"]
     },
     {
       id: 5,
-      icon: <GraduationCap size={iconSize} className='text-5xl' />
+      icon: <GraduationCap size={iconSize} className='text-5xl' />,
+      role: ["edmin", "petugas"]
     },
     {
       id: 6,
-      icon: <Award size={iconSize} className='text-5xl' />
+      icon: <Award size={iconSize} className='text-5xl' />,
+      role: ["edmin", "petugas"]
     },
     {
       id: 7,
-      icon: <Book size={iconSize} className='text-5xl' />
+      icon: <Book size={iconSize} className='text-5xl' />,
+      role: ["edmin", "petugas", "teacher"]
     },
     {
       id: 8,
-      icon: <Sparkles size={iconSize} className='text-5xl' />
+      icon: <Sparkles size={iconSize} className='text-5xl' />,
+      role: ["edmin", "petugas", "teacher"]
     },
     {
       id: 9,
-      icon: <FileCheck size={iconSize} className='text-5xl' />
+      icon: <FileCheck size={iconSize} className='text-5xl' />,
+      role: ["edmin", "petugas", "teacher"]
     },
     {
       id: 10,
-      icon: <FileX size={iconSize} className='text-5xl' />
+      icon: <FileX size={iconSize} className='text-5xl' />,
+      role: ["edmin", "petugas", "teacher"]
     },
   ]
 
@@ -63,9 +75,10 @@ export default function Dashboard() {
     const iconData = iconList.find(icon => icon.id == items.id )
     return {
       ...items,
-      icon: iconData ? iconData.icon : <CircleQuestionMark className='text-5xl' />
+      icon: iconData ? iconData.icon : <CircleQuestionMark className='text-5xl' />,
+      role: iconData?.role || []
     }
-  })
+  })?.filter(data => data.role.includes(userRole))
 
   return (
     <div className='w-full min-h-screen flex flex-col select-none py-5 px-5'>

@@ -20,6 +20,10 @@ export default function ControlManagers() {
       keepPreviousData: true
   });
 
+  const permittedRole = [
+    { name: "Petugas", value: "petugas" },
+  ]
+
   return (
     <>
       <TemplateControl 
@@ -34,6 +38,7 @@ export default function ControlManagers() {
       page={page} 
       setPage={setPage} 
       searchTerm={searchTerm} 
+      permittedRole={permittedRole}
       />
     </>
   )

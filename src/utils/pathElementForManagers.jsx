@@ -1,6 +1,7 @@
-import GuestBook from '@/pages/guestbook/GuestBook'
 import { lazy } from 'react'
 
+const ControlTeachers = lazy(() => import('@/pages/manage/ControlTeachers'))
+const GuestBook = lazy(() => import('@/pages/guestbook/GuestBook'))
 const LibrarySystem = lazy(() => import('@/pages/librarysystem/LibrarySystem'))
 const ControlStudents = lazy(() => import('@/pages/manage/ControlStudents'))
 const Dashboard = lazy(() => import('@/pages/dashboard/Dashboard.jsx')) 
@@ -23,8 +24,8 @@ const Agendas = lazy(() => import('@/pages/agendas/Agendas'))
 const BookListRequest = lazy(() => import('@/pages/pengajuan/BookListRequest'))
 const AdminVerificationPage = lazy(() => import('@/pages/pengajuanaccount/AdminVerificationPage'))
 const AuthActivityLogs = lazy(() => import('@/pages/authactivity/AuthActivityLogs'))
-// const AdmSettings = lazy(() => import('@/pages/settings/AdmSettings'))
 const UsersSettings = lazy(() => import('@/pages/settings/UsersSettings'))
+const TopDigitalBook = lazy(() => import('@/pages/discovery/TopDigitalBook'))
 
 export const pathElementForManagers = [
     { path: '*', element: NotFound },
@@ -40,6 +41,7 @@ export const pathElementForManagers = [
 
     { path: '/dashboard', element: Dashboard },
     { path: '/list-siswa', element: ControlStudents },
+    { path: '/list-guru', element: ControlTeachers },
     { path: '/e-books', element: BooksControl },
     { path: '/lib-system', element: LibrarySystem },
     { path: '/article-controls', element: ArticlesControls },
@@ -48,6 +50,7 @@ export const pathElementForManagers = [
     { path: '/overdue-report', element: OverdueReportManager },
     { path: '/top-book', element: TopBooksReport },
     { path: '/top-member', element: TopMembersReport },
+    { path: '/top-digital-book', element: TopDigitalBook },
     { path: '/genre-report', element: GenreReport },
     { path: '/lib-agendas', element: Agendas },
     { path: '/article-controls', element: ArticlesControls },

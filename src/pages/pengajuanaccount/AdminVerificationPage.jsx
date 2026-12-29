@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import Swal from 'sweetalert2';
 
-// Import Komponen Anak yang sudah dibuat
 import AdminHeader from './AdminHeader';
 import UserVerificationCard from './UserVerificationCard';
 import ImagePreviewModal from './ImagePreviewModal';
@@ -43,10 +42,12 @@ export default function AdminVerificationPage() {
     });
 
     const processMutation = useMutation({
-        mutationFn: async ({ userId, verifId, status, reason = '' }) => {
+        mutationFn: async ({ userId, userType, verifId, status, reason = '' }) => {
             if (status === 'verified') {
+                const collection = userId.users_type === 'student' ? 'users' : 'teacher';
                 return await pb.collection('users').update(userId, {
                     status: 'verified',
+                    role: collection
                 });
             } 
             
@@ -100,7 +101,7 @@ export default function AdminVerificationPage() {
                 confirmButtonText: 'Ya, Setujui!'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    processMutation.mutate({ userId: user.id, status: 'verified' });
+                    processMutation.mutate({ userId: user.id, status: 'verified', userType: user.users_type });
                 }
             });
         }

@@ -7,6 +7,7 @@ import { useParams } from 'react-router-dom'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import 'react-pdf/dist/Page/TextLayer.css'
 import { documentOptions } from '../bookFlip/UtilsBook'
+import { useReadingProgress } from '@/constants/useReadingProgress'
 
 const ToolsReader = lazy(() => import('./ToolsReader'))
 const BookReader = lazy(() => import('./BookReader'))
@@ -35,6 +36,9 @@ export default function Reader() {
     const scrollContainerRef = useRef(null)
     const isNavigatingRef = useRef(false)
 
+    const [progressReady, setProgressReady] = useState(false)
+    const [restorePage, setRestorePage] = useState(null)
+
     const bookSizeDefault = Number(localStorage.getItem('book-text-size') || 100) / 100
     const { id } = useParams()
 
@@ -45,6 +49,22 @@ export default function Reader() {
             return { ...data, pdfUrl: pb.files.getURL(data, data.pdfFile) }
         },
         enabled: !!id
+    })
+
+    const userId = pb.authStore.record?.id
+
+    const {
+        initialPage,
+        isLoading: progressLoading,
+    } = useReadingProgress({
+        pb,
+        userId,
+        bookId: getBook?.id,
+        currentPage,
+        totalPages: numPages,
+        enabled: !!userId && !!getBook?.id,
+        readyToSave: progressReady,
+        isNavigatingRef: isNavigatingRef
     })
 
     useEffect(() => {
@@ -64,6 +84,9 @@ export default function Reader() {
         setVisibleRange({ start: 1, end: 5 })
         pageRefs.current = []
         isNavigatingRef.current = false
+
+        setProgressReady(false)
+        setRestorePage(null)
     }, [id])
     
     useEffect(() => {
@@ -156,6 +179,48 @@ export default function Reader() {
             cancelAnimationFrame(frameId)
         }
     }, [numPages, isReady, currentPage])
+
+    useEffect(() => {
+        if (progressLoading || !numPages || !isReady || progressReady) return
+
+        const page = Math.min(initialPage || 1, numPages)
+
+        isNavigatingRef.current = true
+        setCurrentPage(page)
+        setVisibleRange({
+            start: Math.max(1, page - 2),
+            end: Math.min(numPages, page + 3)
+        })
+        setRestorePage(page)
+    }, [progressLoading, initialPage, numPages, isReady, progressReady])
+
+    useEffect(() => {
+        if (!restorePage) return
+
+        let frame
+
+        const restore = () => {
+            const pageElement = pageRefs.current[restorePage - 1]
+
+            if (!pageElement) {
+                frame = requestAnimationFrame(restore)
+                return
+            }
+
+            pageElement.scrollIntoView({
+                behavior: 'auto',
+                block: 'start'
+            })
+
+            isNavigatingRef.current = false
+            setRestorePage(null)
+            setProgressReady(true)
+        }
+
+        frame = requestAnimationFrame(restore)
+
+        return () => cancelAnimationFrame(frame)
+    }, [restorePage, visibleRange])
 
     return (
         <>

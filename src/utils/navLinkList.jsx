@@ -22,7 +22,7 @@ export const navLinkList = [
         name: "Home",
         path: "/dashboard",
         icon: <Home className='pr-1' />,
-        roles: ["edmin", "petugas"]
+        roles: ["edmin", "petugas", "teacher"]
     },
     // landing page
     {
@@ -60,7 +60,46 @@ export const navLinkList = [
         name: "Information Board",
         path: "/info-board",
         icon: <Info className='pr-1' />,
-        roles: ["users", "guest"]
+        roles: ["users", "guest", "teacher"]
+    },
+    // view books
+    {
+        name: "Collections",
+        path: "/collections",
+        icon: <BookType className='pr-1' />,
+        roles: ["users", "teacher"],
+        sublink: [
+            { name: "All", path: "/all-books", icon: <Landmark className='pr-1 stroke-3' />, roles: ["users", "teacher"] },
+            { name: "E-Books", path: "/books", icon: <NotepadTextDashed className='pr-1' />, roles: ["users", "teacher"] },
+            { name: "Academic", path: "/academic-books", icon: <GraduationCap className='pr-1 stroke-3' />, roles: ["users", "teacher"] },
+            { name: "Non Academic", path: "/nonacademic-books", icon: <BookHeart className='pr-1 stroke-3' />, roles: ["users", "teacher"] },
+        ]
+    },
+    // view category of books
+    {
+        name: "Category",
+        path: "/category",
+        icon: <ChartBarStacked className='pr-1' />,
+        roles: ["users", "teacher"]
+    },
+    {
+        name: "Borrowing",
+        path: "/request-history-borrow-book",
+        icon: <ClipboardClock className='text-2xl pr-1' />,
+        roles: ["users", "teacher"]
+    },
+    {
+        name: "History E-Book",
+        path: "/read-history-ebook",
+        icon: <History className='text-2xl pr-1' />,
+        roles: ["users", "teacher"]
+    },
+    // view downloaded books
+    {
+        name: "Offline Mode",
+        path: "/downloads",
+        icon: <MonitorDown className='pr-1' />,
+        roles: ["users", "teacher"]
     },
     // manage users
     {
@@ -71,7 +110,8 @@ export const navLinkList = [
         sublink: [
             { name: "Semua", path: "/list-all", icon: <BookUser className='pr-1' />, roles: ["edmin"] },
             { name: "Petugas", path: "/list-petugas", icon: <UserCog className='pr-1' />, roles: ["edmin"] },
-            { name: "Peserta Didik", path: "/list-siswa", icon: <User className='pr-1' />, roles: ["edmin", "petugas"] },
+            { name: "Guru", path: "/list-guru", icon: <UserCog className='pr-1' />, roles: ["edmin", "petugas"] },
+            { name: "Siswa", path: "/list-siswa", icon: <User className='pr-1' />, roles: ["edmin", "petugas"] },
         ]
     },
     // upload book
@@ -79,32 +119,12 @@ export const navLinkList = [
         name: "Book Setting",
         path: "/manage-books",
         icon: <LibraryBig className='pr-1' />,
-        roles: ["edmin", "petugas"],
+        roles: ["edmin", "petugas", "teacher"],
         sublink: [
-        { name: "Books", path: "/e-books", icon: <Book className='pr-1' />, roles: ["edmin", "petugas"] },
+        { name: "Books", path: "/e-books", icon: <Book className='pr-1' />, roles: ["edmin", "petugas", "teacher"] },
         { name: "Kategori", path: "/kategori", icon: <ChartColumnStacked className='pr-1' />, roles: ["edmin"] },
         { name: "Supplier", path: "/supplier", icon: <ChartColumnStacked className='pr-1' />, roles: ["edmin"] },
         ]
-    },
-    // view books
-    {
-        name: "Collections",
-        path: "/collections",
-        icon: <BookType className='pr-1' />,
-        roles: ["users"],
-        sublink: [
-            { name: "All Books", path: "/all-books", icon: <Landmark className='pr-1 stroke-3' />, roles: ["users"] },
-            { name: "E-Books", path: "/books", icon: <NotepadTextDashed className='pr-1' />, roles: ["users"] },
-            { name: "Academic Books", path: "/academic-books", icon: <GraduationCap className='pr-1 stroke-3' />, roles: ["users"] },
-            { name: "Non Academic Books", path: "/nonacademic-books", icon: <BookHeart className='pr-1 stroke-3' />, roles: ["users"] },
-        ]
-    },
-    // view category of books
-    {
-        name: "Category",
-        path: "/category",
-        icon: <ChartBarStacked className='pr-1' />,
-        roles: ["users"]
     },
     // sirkulasi e-library
     {
@@ -118,30 +138,10 @@ export const navLinkList = [
         ]
     },
     {
-        name: "Request & History Borrow Book",
-        path: "/request-history-borrow-book",
-        icon: <ClipboardClock className='text-2xl pr-1' />,
-        roles: ["users"]
-    },
-    {
-        name: "Read History E-Book",
-        path: "/read-history-ebook",
-        icon: <History className='text-2xl pr-1' />,
-        roles: ["users"]
-    },
-    {
         name: "Guest Book",
         path: "/guestbook",
         icon: <UsersRound className='text-2xl pr-1' />,
         roles: ["petugas", "edmin"]
-    },
-
-    // view downloaded books
-    {
-        name: "Offline Mode",
-        path: "/downloads",
-        icon: <MonitorDown className='pr-1' />,
-        roles: ["users"]
     },
     { 
         name: "Library Sistem", 
@@ -162,11 +162,12 @@ export const navLinkList = [
         name: "Analysis Report",
         path: "/analysis-report",
         icon: <ChartNoAxesCombined className='pr-1' />,
-        roles: ["edmin", "petugas"],
+        roles: ["edmin", "petugas", "teacher"],
         sublink: [
-            { name: "Top Book", path: "/top-book", icon: <ListStart className='text-2xl pr-1'/>, roles: ["edmin", "petugas"] },
-            { name: "Top Member", path: "/top-member", icon: <Flame className='text-2xl pr-1'/>, roles: ["edmin", "petugas"] },
-            { name: "Genre Report", path: "/genre-report", icon: <CircleSmall className='text-2xl pr-1'/>, roles: ["edmin", "petugas"] },
+            { name: "Book Borrowed", path: "/top-book", icon: <ListStart className='text-2xl pr-1'/>, roles: ["edmin", "petugas", "teacher"] },
+            { name: "Book Digital", path: "/top-digital-book", icon: <BookType className='text-2xl pr-1'/>, roles: ["edmin", "petugas", "teacher"] },
+            { name: "Member", path: "/top-member", icon: <Flame className='text-2xl pr-1'/>, roles: ["edmin", "petugas", "teacher"] },
+            { name: "Genre Report", path: "/genre-report", icon: <CircleSmall className='text-2xl pr-1'/>, roles: ["edmin", "petugas", "teacher"] },
         ]
     },
     {
@@ -184,18 +185,18 @@ export const navLinkList = [
         name: "Profile",
         path: "/profile",
         icon: <UserPen className='text-2xl pr-1' />,
-        roles: ["edmin", "petugas", "users"]
+        roles: ["edmin", "petugas", "users", "teacher"]
     },
     {
         name: "Auth Logs Activity",
         path: "/auth-logs",
         icon: <Logs className='text-2xl pr-1' />,
-        roles: ["edmin", "petugas", "users"]
+        roles: ["edmin", "petugas", "users", "teacher"]
     },
     {
         name: "Settings",
         path: "/setting",
         icon: <Settings className='text-2xl pr-1' />,
-        roles: ["edmin", "petugas", "users"]
+        roles: ["edmin", "petugas", "users", "teacher"]
     },
 ];

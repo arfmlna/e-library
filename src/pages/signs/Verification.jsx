@@ -69,8 +69,10 @@ export default function Verification() {
 
     const isAlreadySubmitted = !!infoVerif?.no_identity;
     const isFilledForm = Boolean(
-        nomorInduk.trim() && documentFile && kelas && jurusan &&
-        (infoVerif?.status === "unverified" || infoVerif?.status === "rejected")
+        nomorInduk.trim() && 
+        (viewCard || documentFile) && 
+        (roleType === 'teacher' || (kelas && jurusan)) &&
+        (infoVerif?.status === "unverified" || infoVerif?.status === "rejected" || infoVerif?.status === "process")
     )
 
     const handleVerify = async (e) => {
@@ -84,12 +86,16 @@ export default function Verification() {
             verifFormData.append('no_identity', nomorInduk);
             verifFormData.append('users', userId); 
 
-            if (kelas) {
-                verifFormData.append('class', kelas)
-            }
-
-            if (jurusan) {
-                verifFormData.append('jurusan', jurusan)
+            if (roleType === 'student') {
+                if (kelas) {
+                    verifFormData.append('class', kelas)
+                }
+                if (jurusan) {
+                    verifFormData.append('jurusan', jurusan)
+                }
+            } else {
+                verifFormData.append('class', "")
+                verifFormData.append('jurusan', "")
             }
 
             if (documentFile) {

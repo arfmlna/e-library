@@ -20,6 +20,10 @@ export default function ControlStudents() {
       keepPreviousData: true
   });
 
+  const permittedRole = [
+    { name: "Siswa", value: "users" },
+  ]
+
   return (
     <>
       <TemplateControl 
@@ -33,7 +37,8 @@ export default function ControlStudents() {
       setSearchItem={setSearchItem} 
       page={page} 
       setPage={setPage} 
-      searchTerm={searchTerm} />
+      searchTerm={searchTerm}
+      permittedRole={permittedRole} />
     </>
   )
 }

@@ -7,6 +7,8 @@ import { useParams } from 'react-router-dom'
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
 import { getOfflineBookById } from '@/constants/globals'
+import { useReadingProgress } from '@/constants/useReadingProgress'
+import { documentOptions } from '../bookFlip/UtilsBook'
 
 const ToolsReader = lazy(() => import('./ToolsReader'))
 const BookReader = lazy(() => import('./BookReader'))
@@ -29,18 +31,19 @@ export default function ReaderDownload() {
     const [searchQuery, setSearchQuery] = useState("");
     const [pageTexts, setPageTexts] = useState([])
     const [showTools, setShowTools] = useState(true)
-    const [visibleRange, setVisibleRange] = useState({
-        start: 1,
-        end: 5
-    })
+    const [visibleRange, setVisibleRange] = useState({ start: 1, end: 5 })
     
     const pageRefs = useRef([]);
     const scrollContainerRef = useRef(null);
     const isNavigatingRef = useRef(false)
+    
+    const [progressReady, setProgressReady] = useState(false)
+    const [restorePage, setRestorePage] = useState(null)
+    
     const bookSizeDefault = Number(localStorage.getItem('book-text-size') / 100)
-    const userId = pb.authStore.record.id
-
     const { id } = useParams()
+    
+    const userId = pb.authStore.record.id
 
     const { data: getBook, isLoading, refetch, error } = useQuery({
         queryKey: ['offlineBook', id, userId],
@@ -51,21 +54,28 @@ export default function ReaderDownload() {
                 pdfUrl: res?.pdfUrl
             }
         },
-        // staleTime: Infinity,
-        // refetchOnWindowFocus: false,
-        // refetchOnMount: false,
-        // refetchOnReconnect: false,
+    })
+    
+    const {
+        initialPage,
+        isLoading: progressLoading,
+    } = useReadingProgress({
+        pb,
+        userId,
+        bookId: getBook?.id,
+        currentPage,
+        totalPages: numPages,
+        enabled: !!userId && !!getBook?.id,
+        readyToSave: progressReady,
+        isNavigatingRef: isNavigatingRef
     })
 
     useEffect(() => {
-        function handleResize() {
-            const dynamicWidth = window.innerWidth > 768 ? 720 : window.innerWidth;
-            setPageWidth(dynamicWidth);
-        }
-        handleResize();
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
+        const handleResize = () => setPageWidth(window.innerWidth > 768 ? 720 : window.innerWidth)
+        handleResize()
+        window.addEventListener('resize', handleResize)
+        return () => window.removeEventListener('resize', handleResize)
+    }, [])
 
     useEffect(() => {
         setNumPages(null)
@@ -73,96 +83,84 @@ export default function ReaderDownload() {
         setIsReady(false)
         setSearchQuery('')
         setPageTexts([])
-
+        setVisibleRange({ start: 1, end: 5 })
         pageRefs.current = []
+        isNavigatingRef.current = false
+        
+        setProgressReady(false)
+        setRestorePage(null)
     }, [id])
 
     useEffect(() => {
         if (!getBook?.pdfUrl) return
 
         let cancelled = false
-        let loadingTask = null
+        let pdf = null
+        const loadingTask = pdfjs.getDocument({
+            url: getBook.pdfUrl,
+            ...documentOptions
+        })
 
-        async function loadPdfText() {
+        const loadPdfText = async () => {
             try {
-                loadingTask = pdfjs.getDocument(getBook.pdfUrl)
-
-                const pdf = await loadingTask.promise
-
-                if (cancelled) {
-                    await pdf.destroy()
-                    return
-                }
-
-                const texts = new Array(pdf.numPages)
+                pdf = await loadingTask.promise
+                const texts = new Array(pdf.numPages).fill('')
 
                 for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-                    if (cancelled) break
-
+                    if (cancelled) return
+                    
                     const page = await pdf.getPage(pageNumber)
-                    const textContent = await page.getTextContent()
+                    const content = await page.getTextContent()
 
-                    texts[pageNumber - 1] = textContent.items
-                        .map(item => item.str)
-                        .join(' ')
+                    if (cancelled) {
+                        page.cleanup()
+                        return
+                    }
 
+                    const items = content.items.filter(item => typeof item.str === 'string')
+                    texts[pageNumber - 1] = items.map(item => item.str).join(' ')
                     page.cleanup()
                 }
 
-                if (!cancelled) {
-                    setPageTexts(texts)
-                }
-
-                await pdf.destroy()
+                if (!cancelled) setPageTexts(texts)
             } catch (error) {
-                if (!cancelled && import.meta.env.DEV) {
-                    console.error('Gagal membaca teks PDF:', error)
-                }
+                if (!cancelled && import.meta.env.DEV) console.error('Gagal membaca teks PDF:', error)
+            } finally {
+                if (pdf && !cancelled) await pdf.destroy()
             }
         }
 
+        setPageTexts([])
         loadPdfText()
 
         return () => {
             cancelled = true
-
-            if (loadingTask) {
-                loadingTask.destroy()
-            }
+            loadingTask.destroy().catch(() => {})
         }
     }, [getBook?.pdfUrl])
 
-
     useEffect(() => {
         const container = scrollContainerRef.current
-
-        if (!container || !numPages || !isReady) {
-            return
-        }
+        if (!container || !numPages || !isReady) return
 
         let ticking = false
+        let frameId
 
         const handleScroll = () => {
-            if (ticking) return
-
+            if (ticking || isNavigatingRef.current) return
             ticking = true
 
-            requestAnimationFrame(() => {
-                const containerRect = container.getBoundingClientRect()
-
-                const targetPosition = containerRect.top + container.clientHeight * 0.3
-
-                let closestPage = 1
+            frameId = requestAnimationFrame(() => {
+                const rect = container.getBoundingClientRect()
+                const targetPosition = rect.top + container.clientHeight * 0.3
+                let closestPage = currentPage
                 let closestDistance = Infinity
 
                 pageRefs.current.forEach((element, index) => {
                     if (!element) return
 
-                    const rect = element.getBoundingClientRect()
-
-                    const pageCenter = rect.top + rect.height / 2
-
-                    const distance = Math.abs( pageCenter - targetPosition)
+                    const pageRect = element.getBoundingClientRect()
+                    const distance = Math.abs(pageRect.top + pageRect.height / 2 - targetPosition)
 
                     if (distance < closestDistance) {
                         closestDistance = distance
@@ -170,36 +168,61 @@ export default function ReaderDownload() {
                     }
                 })
 
-                if (closestPage >= 1 && closestPage <= numPages) {
-                    setCurrentPage(closestPage)
-                }
-
+                setCurrentPage(prev => prev === closestPage ? prev : closestPage)
                 ticking = false
             })
         }
 
         container.addEventListener('scroll', handleScroll, { passive: true })
-
         handleScroll()
 
-        return () => { 
+        return () => {
             container.removeEventListener('scroll', handleScroll)
+            cancelAnimationFrame(frameId)
         }
     }, [numPages, isReady, currentPage])
+    
+    useEffect(() => {
+        if (progressLoading || !numPages || !isReady || progressReady) return
+
+        const page = Math.min(initialPage || 1, numPages)
+
+        isNavigatingRef.current = true
+        setCurrentPage(page)
+        setVisibleRange({
+            start: Math.max(1, page - 2),
+            end: Math.min(numPages, page + 3)
+        })
+        setRestorePage(page)
+    }, [progressLoading, initialPage, numPages, isReady, progressReady])
 
     useEffect(() => {
-        if (!isNavigatingRef.current) return
+        if (!restorePage) return
 
-        const timeout = setTimeout(() => {
+        let frame
+
+        const restore = () => {
+            const pageElement = pageRefs.current[restorePage - 1]
+
+            if (!pageElement) {
+                frame = requestAnimationFrame(restore)
+                return
+            }
+
+            pageElement.scrollIntoView({
+                behavior: 'auto',
+                block: 'start'
+            })
+
             isNavigatingRef.current = false
-        }, 700)
+            setRestorePage(null)
+            setProgressReady(true)
+        }
 
-        return () => clearTimeout(timeout)
-    }, [currentPage])
+        frame = requestAnimationFrame(restore)
 
-    const handlePageChange = useCallback((page) => {
-        setCurrentPage(page)
-    }, [])
+        return () => cancelAnimationFrame(frame)
+    }, [restorePage, visibleRange])    
 
     return (
         <>
@@ -242,7 +265,9 @@ export default function ReaderDownload() {
                         <ErrorBoundary>
                             <Suspense fallback={
                                 <div className="h-screen w-full flex flex-col justify-center items-center bg-zinc-950">
-                                    <p className="text-center font-bold text-2xl text-zinc-400 animate-pulse">Memuat Pembaca...</p>
+                                    <p className="text-center font-bold text-2xl text-zinc-400 animate-pulse">
+                                        Memuat Pembaca...
+                                    </p>
                                 </div>
                             }>
                                 <BookReader
@@ -255,7 +280,6 @@ export default function ReaderDownload() {
                                 setNumPages={setNumPages}
                                 zoom={zoom * bookSizeDefault}
                                 scrollContainerRef={scrollContainerRef}
-                                onPageChange={handlePageChange}
                                 isReady={isReady}
                                 isNavigatingRef={isNavigatingRef}
                                 visibleRange={visibleRange}

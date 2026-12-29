@@ -33,12 +33,14 @@ export default function UserVerificationCard({ user, fileUrl, onApprove, onRejec
                         <span className="opacity-70">{user.users_type === 'student' ? 'NIS: ' : 'NIP/NUPTK: '}</span>
                         <span className="font-mono font-bold text-xs">{user.no_identity}</span>
                     </div>
-                    <div className="text-sm pt-1">
-                        <span className="opacity-70">Kelas : </span>
-                        { user?.users_type === 'student' && (
-                            <span className="font-mono font-bold text-xs">{user.class} {user.jurusan}</span>
-                        ) }
-                    </div>
+                    { user.users_type === 'student' && (
+                        <div className="text-sm pt-1">
+                            <span className="opacity-70">Kelas : </span>
+                            { user?.users_type === 'student' && (
+                                <span className="font-mono font-bold text-xs">{user.class} {user.jurusan}</span>
+                            ) }
+                        </div>
+                    ) }
                 </div>
             </div>
 

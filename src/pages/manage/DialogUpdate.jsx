@@ -15,34 +15,35 @@ export default function DialogUpdate({
     avatar, 
     setAvatar,
     handlePreviewAvatar,
-    handlePasswordChange
+    handlePasswordChange,
+    permittedRole
 }){
-    const [showInput, setShowInput] = useState({
-        email: false,
-        name: false,
-        role: false,
-        avatar: false,
-        password: false
-    })
+    const [showPass, setShowPass] = useState(false)
 
     const theme = localStorage.getItem('theme')
     const avatarUrl = pb.files.getURL(openToggle.data, openToggle.data.avatar)
-    
-    const handleUpdate = async (e) => {
-        e.preventDefault()
-        const allInputData = new FormData(e.target)
-        const data = Object.fromEntries(allInputData.entries())
 
-        if (data.password) {
-            data.passwordConfirm = data.password
+    const handleUpdate = async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const rawData = Object.fromEntries(formData.entries());
+
+        const payload = Object.fromEntries(
+            Object.entries(rawData).filter(([_, value]) => {
+                if (value === null || value === undefined) return false;
+                if (typeof value === "string" && value.trim() === "") return false;
+                if (Array.isArray(value) && value.length === 0) return false;
+                if (value instanceof File && value.size === 0) return false;
+                return true;
+            })
+        );
+
+        if (payload.password) {
+            payload.passwordConfirm = payload.password;
         }
 
-        if (data.role) {
-            if (pageState === 'petugas') {
-                data.role = 'petugas'
-            } else if (pageState === 'users'){
-                data.role = 'users'
-            }
+        if (payload.role && (pageState === 'petugas' || pageState === 'users')) {
+            payload.role = pageState;
         }
 
         Swal.fire({
@@ -53,7 +54,7 @@ export default function DialogUpdate({
         });
 
         try {
-            await pb.collection('users').update(openToggle?.data?.id, data);
+            await pb.collection('users').update(openToggle?.data?.id, payload);
 
             await Swal.fire({
                 icon: 'success',
@@ -70,25 +71,17 @@ export default function DialogUpdate({
             setOpenDetail((prev) => ({ ...prev, status: false }))
         } catch (error) {
             if (import.meta.env.DEV) {
-                console.error(error.originalError);
+                console.error(error?.originalError || error);
             }
-            const errorMessage = error?.data?.message || error?.message || 'Terjadi kesalahan pada server';
             Swal.fire({
                 icon: 'error',
                 title: 'Gagal Memperbaharui',
-                text: errorMessage || 'Terjadi kesalahan pada server'
+                text: error?.data?.message || error?.message || 'Terjadi kesalahan pada server'
             });
         }
-    }
+    };
 
     const handleSetOpenToggle = () => {
-        setShowInput({
-            avatar: false,
-            name: false,
-            role: false,
-            email: false,
-            password: false
-        })
         setOpenToggle(() => ({ status:false, data: [] }))
     }
     
@@ -105,27 +98,16 @@ export default function DialogUpdate({
                     <X size={18} />
                 </button>
 
-                {/* Header */}
                 <DialogHeader className="mb-5">
                     <DialogTitle className="text-xl font-bold tracking-wide uppercase text-center text-base-content">
                     UPDATED {title}
                     </DialogTitle>
                 </DialogHeader>
 
-                {/* Form Konten dengan Scroll Aman */}
                 <div className="overflow-y-auto max-h-[65vh] pr-1">
                     <form onSubmit={handleUpdate} method="post" className="flex flex-col gap-4">
                     
-                    {/* Kelompok Input: Email */}
                     <div className="flex flex-col gap-2">
-                        <button 
-                        type="button"
-                        className={`btn btn-sm ${showInput?.email ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
-                        onClick={() => setShowInput((p) => ({...p, email: !showInput?.email}))}
-                        >
-                        <span>{showInput?.email ? 'Cancel' : 'Set Email'}</span>
-                        </button>
-                        {showInput?.email && (
                         <div className="flex flex-col gap-1.5 animate-fadeIn">
                             <label htmlFor="email" className="text-sm font-medium text-base-content/80">
                             Email<span className="text-error ml-0.5">*</span>
@@ -141,19 +123,9 @@ export default function DialogUpdate({
                             className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                             />
                         </div>
-                        )}
                     </div>
 
-                    {/* Kelompok Input: Name */}
                     <div className="flex flex-col gap-2">
-                        <button 
-                        type="button"
-                        className={`btn btn-sm ${showInput?.name ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
-                        onClick={() => setShowInput((p) => ({...p, name: !showInput?.name}))}
-                        >
-                        <span>{showInput?.name ? 'Cancel' : 'Set Name'}</span>
-                        </button>
-                        {showInput?.name && (
                         <div className="flex flex-col gap-1.5">
                             <label htmlFor="name" className="text-sm font-medium text-base-content/80">
                             Name<span className="text-error ml-0.5">*</span>
@@ -169,48 +141,25 @@ export default function DialogUpdate({
                             className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                             />
                         </div>
-                        )}
                     </div>
 
-                    {/* Kelompok Input: Position/Role (Conditional) */}
-                    {role === 'edmin' && (
-                        <div className="flex flex-col gap-2">
-                        <button 
-                            type="button"
-                            className={`btn btn-sm ${showInput?.role ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
-                            onClick={() => setShowInput((p) => ({...p, role: !showInput?.role}))}
-                        >
-                            <span>{showInput?.role ? 'Cancel' : 'Set Position'}</span>
-                        </button>
-                        {showInput?.role && (
-                            <div className="flex flex-col gap-1.5">
-                            <label htmlFor="role" className="text-sm font-medium text-base-content/80">
-                                Role<span className="text-error ml-0.5">*</span>
-                            </label>
-                            <select 
-                                name="role" 
-                                id="role" 
-                                defaultValue={openToggle?.data?.role}
-                                className="select border-2 select-bordered border-black dark:border-white w-full h-10 px-3 text-sm outline-none"
-                            >
-                                <option value="petugas" className="bg-base-100 text-base-content">Petugas</option>
-                                <option value="users" className="bg-base-100 text-base-content">Siswa</option>
-                            </select>
-                            </div>
-                        )}
-                        </div>
-                    )}
-
-                    {/* Kelompok Input: Avatar */}
                     <div className="flex flex-col gap-2">
-                        <button 
-                        type="button"
-                        className={`btn btn-sm ${showInput?.avatar ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
-                        onClick={() => setShowInput((p) => ({...p, avatar: !showInput?.avatar}))}
+                        <div className="flex flex-col gap-1.5">
+                        <label htmlFor="role" className="text-sm font-medium text-base-content/80">
+                            Role<span className="text-error ml-0.5">*</span>
+                        </label>
+                        <select 
+                            name="role" 
+                            id="role" 
+                            defaultValue={openToggle?.data?.role}
+                            className="select border-2 select-bordered border-black dark:border-white w-full h-10 px-3 text-sm outline-none"
                         >
-                        <span>{showInput?.avatar ? 'Cancel' : 'Set Avatar'}</span>
-                        </button>
-                        {showInput?.avatar && (
+                            { permittedRole.map((item, i) => <option key={i} value={item.value} className="bg-base-100 text-base-content">{item.name}</option> ) }
+                        </select>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
                         <div className="flex flex-col gap-1.5">
                             <label htmlFor="avatar" className="text-sm font-medium text-base-content/80">
                             Avatar
@@ -230,19 +179,17 @@ export default function DialogUpdate({
                             )}
                             </div>
                         </div>
-                        )}
                     </div>
 
-                    {/* Kelompok Input: Password */}
                     <div className="flex flex-col gap-2">
                         <button 
                         type="button"
-                        className={`btn btn-sm ${showInput?.password ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
-                        onClick={() => setShowInput((p) => ({...p, password: !showInput?.password}))}
+                        className={`btn btn-sm ${showPass ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
+                        onClick={() => setShowPass(!showPass)}
                         >
-                        <span>{showInput?.password ? 'Cancel' : 'Set Password'}</span>
+                        <span>{showPass ? 'Cancel' : 'Set Password'}</span>
                         </button>
-                        {showInput?.password && (
+                        {showPass && (
                         <div className="flex flex-col gap-1.5">
                             <label htmlFor="password" className="text-sm font-medium text-base-content/80">
                             Password<span className="text-error ml-0.5">*</span>
@@ -261,7 +208,6 @@ export default function DialogUpdate({
                         )}
                     </div>
 
-                    {/* Tombol Submit Utama */}
                     <button 
                         type="submit" 
                         className="btn btn-neutral w-full h-10 mt-2 inline-flex items-center justify-center rounded-lg text-sm font-medium shadow"

@@ -14,12 +14,18 @@ export default function ControlAll() {
     const { data: fullData, refetch: refreshData } = useQuery({
         queryKey: ['all', searchTerm, page], 
         queryFn: () => pb.collection('users').getList(page, 8, {
-            filter: `role != "admin" ${searchTerm ? `&& name ~ "${searchTerm}"` : ""}`,
+            filter: `role != "edmin" ${searchTerm ? `&& name ~ "${searchTerm}"` : ""}`,
             sort: '-created',
             expand: 'verification_via_users'
         }),
         keepPreviousData: true
     });
+
+    const permittedRole = [
+        { name: "Petugas", value: "petugas" },
+        { name: "Guru", value: "teacher" },
+        { name: "Siswa", value: "users" },
+    ]
 
     return (
         <>
@@ -35,6 +41,7 @@ export default function ControlAll() {
             page={page} 
             setPage={setPage}
             searchTerm={searchTerm}
+            permittedRole={permittedRole}
             />
         </>
     )

@@ -2,8 +2,12 @@ import { Dialog, DialogBackdrop, DialogPanel } from '@/components/animate-ui/pri
 import { Book, UserRoundPen, X } from 'lucide-react'
 import { formatDate, timeAgo } from '@/constants/dateFormat'
 import { pb } from '@/utils/pocketbase'
+import Views from './Views'
+import { useState } from 'react'
 
 export default function DialogDetail({ open, onClose, detail, setOpenEdit, role }){
+    const [selectedBook, setSelectedBook] = useState(null);
+
     const theme = localStorage.getItem('theme')
     const poster = pb.files.getURL(detail, detail.poster)
     const file = pb.files.getURL(detail, detail.pdfFile)
@@ -127,21 +131,30 @@ export default function DialogDetail({ open, onClose, detail, setOpenEdit, role 
                     </div>
 
                     </div>
-                    { role === 'edmin' && (
-                        <div className="card-actions justify-end mt-4 border-t border-base-200 pt-4">
-                            <button 
-                                type="button"
-                                className="px-2 py-1.5 border-2 text-xs rounded-sm flex gap-2 items-center font-semibold" 
-                                onClick={() => setOpenEdit((prev) => ({
-                                ...prev,
-                                status: true,
-                                data: detail
-                                }))}
-                            >
-                                <span>Edit Buku</span>
-                            </button>
-                        </div>
-                    )}
+                    <div className="card-actions justify-end mt-4 border-t border-base-200 pt-4">
+                        <Views 
+                        book={selectedBook} 
+                        onClose={() => setSelectedBook(null)} 
+                        pb={pb}
+                        theme={theme} />
+                        <button 
+                            onClick={() => setSelectedBook(detail)}
+                            type="button"
+                            className="px-2 py-1.5 border-2 text-xs rounded-sm flex gap-2 items-center font-semibold">
+                            Views
+                        </button>
+                        <button 
+                            type="button"
+                            className="px-2 py-1.5 border-2 text-xs rounded-sm flex gap-2 items-center font-semibold" 
+                            onClick={() => setOpenEdit((prev) => ({
+                            ...prev,
+                            status: true,
+                            data: detail
+                            }))}
+                        >
+                            <span>Edit Buku</span>
+                        </button>
+                    </div>
                 </div>
 
                 </div>

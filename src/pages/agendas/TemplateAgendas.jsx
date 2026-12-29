@@ -92,11 +92,23 @@ export default function TemplateEBook({
     }
 
     const handleUpdate = async (e, id) => {
-        e.preventDefault()
-        const allInputData = new FormData(e.target)
-        const data = Object.fromEntries(allInputData.entries())
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const rawData = Object.fromEntries(formData.entries());
 
-        data.eventDate = new Date(data.eventDate)
+        const payload = Object.fromEntries(
+            Object.entries(rawData).filter(([_, value]) => {
+                if (value === null || value === undefined) return false;
+                if (typeof value === "string" && value.trim() === "") return false;
+                if (Array.isArray(value) && value.length === 0) return false;
+                if (value instanceof File && value.size === 0) return false;
+                return true;
+            })
+        );
+
+        if (payload.eventDate) {
+            payload.eventDate = new Date(payload.eventDate);
+        }
 
         Swal.fire({
             title: 'Mohon Tunggu',
@@ -106,7 +118,7 @@ export default function TemplateEBook({
         });
 
         try {
-            await pb.collection(tb).update(id, data);
+            await pb.collection(tb).update(id, payload);
 
             await Swal.fire({
                 icon: 'success',
@@ -122,15 +134,15 @@ export default function TemplateEBook({
             setOpenDetail((prev) => ({ ...prev, status: false }))
         } catch (error) {
             if (import.meta.env.DEV) {
-                console.error("Error Detail:", error.data);
+                console.error("Error Detail:", error?.data);
             }
             Swal.fire({
                 icon: 'error',
                 title: 'Gagal Memperbaharui',
-                text: error.message || 'Terjadi kesalahan pada server'
+                text: error?.message || 'Terjadi kesalahan pada server'
             });
         }
-    }
+    };
 
     const handleDelete = async () => {
         if (selectedIds.length === 0) {

@@ -11,7 +11,8 @@ export default function DialogCreate({
     setOpenToggle, 
     avatar, 
     handlePreviewAvatar,
-    handlePasswordChange
+    handlePasswordChange,
+    permittedRole
 }){
     const theme = localStorage.getItem('theme')
 
@@ -107,8 +108,7 @@ export default function DialogCreate({
                         className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                         />
                     </div>
-                    { role === 'edmin' && (
-                        <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-col gap-1.5">
                         <label htmlFor="role" className="text-sm font-medium text-base-content/80">
                             Role<span className="text-error ml-0.5">*</span>
                         </label>
@@ -118,11 +118,9 @@ export default function DialogCreate({
                             defaultValue="users"
                             className="select border-2 select-bordered border-black dark:border-white w-full h-10 px-3 text-sm outline-none"
                         >
-                            <option value="petugas" className="">Petugas</option>
-                            <option value="users" className="">Siswa</option>
+                            { permittedRole.map((item, i) => <option key={i} value={item.value} className="bg-base-100 text-base-content">{item.name}</option> ) }
                         </select>
-                        </div>
-                    )}
+                    </div>
                     <div className="flex flex-col gap-1.5">
                         <label htmlFor="avatar" className="text-sm font-medium text-base-content/80">
                         Avatar

@@ -11,30 +11,10 @@ const NotFound = lazy(() => import('@/components/ui/NotFound'))
 export default function BooksId() {
     const { bookId } = useParams()
     const location = useLocation()
-
+    
     const bookData = location.state?.bookData;
+    const userId = pb.authStore.record.id
     const bookState = pb.files.getURL(bookData, bookData.pdfFile)
-
-    const width = 500
-    const config = {
-        minWidth: 320,
-        minHeight: 450,
-        width: width,
-        height: width * 1.414,
-        drawShadow: true,
-        size: 'stretch',
-        flipTime: 1000,
-        usePortrait: false,
-        startIndex: 1,
-        autoSize: true,
-        maxShadowOpacity: 2,
-        showCover: true,
-        mobileScrollSupport: true,
-        swipeDistance: 30,
-        clickEventForward: true,
-        useMouseEvent: true,
-        renderOnlyPageLengthChange: true
-    }
 
     const { data: getBook, isLoading, error, refetch: refreshData } = useQuery({
         queryKey: ['book', bookId],
@@ -46,10 +26,6 @@ export default function BooksId() {
                 pdfUrl: pdfUrl
             }
         },
-        // staleTime: Infinity,
-        // refetchOnWindowFocus: false,
-        // refetchOnMount: false,
-        // refetchOnReconnect: false,
     });
 
     const book = bookState ? bookState : getBook?.pdfUrl
@@ -76,7 +52,7 @@ export default function BooksId() {
                             <NotFound />
                         </div>
                     ) : (
-                        <BookFlip path={book} options={config} />
+                        <BookFlip path={book} pb={pb} userId={userId} bookId={bookId} />
                     ) }
                 </div>
             </Suspense>

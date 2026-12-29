@@ -1,93 +1,127 @@
-import React, { useState, useEffect } from 'react';
-import PocketBase from 'pocketbase';
-import TopMembersTable from './TopMembersTable';
+import React, { lazy, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Award, User, Flame } from 'lucide-react';
+import { fetchTopUsers } from '@/utils/getTopsBook';
 import { pb } from '@/utils/pocketbase';
 
-export default function TopMembersReport() {
-    const [topMembers, setTopMembers] = useState([]);
-    const [loading, setLoading] = useState(true);
-    
-    // State untuk filter bulan (Format bawaan input month HTML: "YYYY-MM")
-    const currentMonthStr = new Date().toISOString().substring(0, 7);
-    const [selectedMonth, setSelectedMonth] = useState(currentMonthStr);
+const Error = lazy(() => import('@/components/ui/Error'))
+const Loading = lazy(() => import('@/components/ui/Loading'))
+const NotFound = lazy(() => import('@/components/ui/NotFound'))
 
-    const fetchActiveMembers = async () => {
-        setLoading(true);
-        try {
-            // 1. Tentukan batas awal dan akhir bulan yang dipilih untuk filter database
-            const startFilter = `${selectedMonth}-01 00:00:00`;
-            const endFilter = `${selectedMonth}-31 23:59:59`;
+export default function TopMemberReport() {
+    const [limitFilter, setLimitFilter] = useState(5);
 
-            // 2. Tarik data dari loan_details yang terjadi pada bulan tersebut
-            const records = await pb.collection('loan_details').getFullList({
-                filter: `loan_id.loan_date >= "${startFilter}" && loan_id.loan_date <= "${endFilter}"`,
-                expand: 'loan_id.borrower'
-            });
+    // Mengambil data menggunakan TanStack Query
+    const { data: topUsers = [], isLoading, refetch, error } = useQuery({
+        queryKey: ['topUsers', limitFilter],
+        queryFn: () => fetchTopUsers(limitFilter),
+        staleTime: 1000 * 60 * 5, // Cache selama 5 menit
+    });
 
-            // 3. Hitung skor akumulasi peminjaman tiap anggota menggunakan Reduce
-            const memberCountMap = records.reduce((acc, current) => {
-                const loan = current.expand?.loan_id;
-                const borrower = loan?.expand?.borrower;
-                
-                if (!borrower) return acc; // Lewati jika data siswa sudah dihapus/kosong
-
-                if (!acc[borrower.id]) {
-                acc[borrower.id] = {
-                    id: borrower.id,
-                    name: borrower.name,
-                    identityNumber: borrower.identity_number || borrower.nis || '-', // Menyesuaikan kolom nomor induk/NIS
-                    email: borrower.email || '-',
-                    totalBorrow: 0
-                };
-                }
-                acc[borrower.id].totalBorrow += 1;
-                return acc;
-            }, {});
-
-            // 4. Ubah objek map menjadi Array, lalu urutkan dari skor tertinggi
-            const sortedMembers = Object.values(memberCountMap)
-                .sort((a, b) => b.totalBorrow - a.totalBorrow)
-                .slice(0, 10); // Ambil peringkat Top 10 Besar siswa teraktif
-
-            setTopMembers(sortedMembers);
-        } catch (error) {
-            if (import.meta.env.DEV) {       
-                console.error("Gagal menghitung statistik siswa teraktif:", error);
-            }
-        } finally {
-            setLoading(false);
-        }
+    const getAvatarUrl = (userId, filename) => {
+        if (!filename) return `/anonim.jpg`;
+        return `${pb.baseURL}/api/files/_pb_users_auth_/${userId}/${filename}`;
     };
 
-    useEffect(() => {
-        fetchActiveMembers();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedMonth]);
+    const getOrdinal = (n) => {
+        const s = ["th", "st", "nd", "rd"];
+        const v = n % 100;
+        return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    };
+
+    const getRankBadge = (index) => {
+        const i = index + 1
+        if (index === 0) return <div className="badge badge-warning pb-6 pt-3 gap-0.5 font-bold text-xs">🥇 {getOrdinal(i)}</div>;
+        if (index === 1) return <div className="badge badge-neutral pb-6 pt-3 gap-0.5 font-bold text-xs bg-slate-300 text-slate-800 border-none">🥈 {getOrdinal(i)}</div>;
+        if (index === 2) return <div className="badge badge-accent pb-6 pt-3 gap-0.5 font-bold text-xs bg-amber-600 text-white border-none">🥉 {getOrdinal(i)}</div>;
+        return <div className="badge badge-ghost font-semibold text-xs text-base-content/60">{getOrdinal(i)}</div>;
+    };
 
     return (
-        <div className="p-6 min-h-screen">
-        {/* HEADER */}
-        <div className="flex justify-between items-center mb-6">
-            <div>
-            <h1 className="text-2xl font-bold">Laporan Anggota Paling Aktif (Top Reader)</h1>
-            <p className="text-sm">Daftar siswa pembaca terbaik untuk acuan pemberian penghargaan berkala.</p>
-            </div>
+        <div className="mx-3 md:mx-0 flex justify-center">
+            <div className="w-full max-w-7xl bg-base-100 mx-auto my-6">
+                <div className="p-5 md:p-6">
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-base-300 pb-4 mb-5">
+                        <div className="flex items-center gap-2">
+                            <div className="p-2 border-2 border-black dark:border-white text-black dark:text-white rounded-lg">
+                                <Award className="animate-accordion-down" size={20} />
+                            </div>
+                            <div className="">
+                                <h2 className="text-lg font-bold tracking-wide uppercase">Top Pembaca Teraktif</h2>
+                                <p className="text-xs opacity-60">Pembaca yang sangat aktif membaca buku digital</p>
+                            </div>
+                        </div>
+                        <select 
+                            className="select select-bordered select-sm font-semibold focus:select-primary"
+                            value={limitFilter}
+                            onChange={(e) => setLimitFilter(Number(e.target.value))}
+                        >
+                            <option value={5}>Tampilkan 5</option>
+                            <option value={10}>Tampilkan 10</option>
+                            <option value={25}>Tampilkan 25</option>
+                        </select>
+                    </div>
+                    { isLoading ? <Loading variant='list' count={7} /> : error ? <Error refetch={refetch} variant='card' /> : 
+                        topUsers.length === 0 ? (
+                            <NotFound
+                            message='Belum ada riwayat aktivitas pengguna.'
+                            />
+                        ) : (
+                            <div className="overflow-x-auto w-full shadow-xl">
+                                <table className="table table-zebra w-full align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th className="w-16 text-center">Rank</th>
+                                            <th>Pengguna</th>
+                                            <th className="text-center">Aktivitas</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {topUsers.map((user, index) => (
+                                            <tr key={user.id} className="hover:bg-base-200/50 transition-colors">
+                                                <td className="text-center">
+                                                    {getRankBadge(index)}
+                                                </td>
+                                                
+                                                <td>
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="avatar">
+                                                            <div className="w-10 h-10 rounded-full ring ring-primary/20 ring-offset-base-100 ring-offset-1 shadow-sm">
+                                                                <img 
+                                                                    src={getAvatarUrl(user.id, user.avatar)} 
+                                                                    alt={user.name} 
+                                                                    className="object-cover rounded-full"
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                        <div className='flex flex-col gap-0.5'>
+                                                            <div className="font-bold text-sm max-w-[150px] sm:max-w-xs truncate md:overflow-visible">
+                                                                {user.name}
+                                                            </div>
+                                                            <span className="inline-flex w-fit text-[12px]  px-1.5 py-1 rounded-md items-center gap-1">
+                                                                {user.id}
+                                                            </span>
+                                                            <div className="text-[11px] opacity-50 flex items-center gap-1 mt-0.5">
+                                                                <User size={10} /> {user.role}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </td>
 
-            {/* INPUT BULAN DAISYUI */}
-            <div className="flex items-center gap-2">
-                <label className="text-xs font-semibold">Periode Bulan:</label>
-                <input 
-                    type="month" 
-                    value={selectedMonth} 
-                    onChange={(e) => setSelectedMonth(e.target.value)}
-                    onFocus={(e) => e.target.showPicker()}
-                    className="input input-bordered input-sm"
-                />
+                                                <td className="text-center font-mono font-bold text-sm md:table-cell">
+                                                    <span className="px-2 py-1 rounded-md inline-flex items-center gap-1 bg-gray-800 text-white dark:bg-gray-300 dark:text-black">
+                                                        <span className="text-xs font-normal">{user.activityCount} Poin</span>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )
+                    }
+                </div>
             </div>
-        </div>
-
-        {/* TABEL DATA */}
-        <TopMembersTable members={topMembers} loading={loading} />
         </div>
     );
 }

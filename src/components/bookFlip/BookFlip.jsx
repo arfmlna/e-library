@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, Menu } from 'lucide-react';
 import SideBarControls from './SideBarControls';
 import { documentOptions, flipBookSettings, handleResizeBook } from './UtilsBook';
 import PageNavigationHint from './PageClickNavigation';
+import { useReadingProgress } from '@/constants/useReadingProgress';
 
 const PagePDF = lazy(() => import('./PagePDF'))
 const ErrorBoundary = lazy(() => import('../../ErrorBoundary'))
@@ -16,7 +17,7 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
     import.meta.url,
 )?.toString();
 
-export default function BookFlip({ path }) {
+export default function BookFlip({ path, pb, userId, bookId }) {
     const flipBookRef = useRef(null);
     const textCacheRef = useRef(new Map());
 
@@ -27,14 +28,41 @@ export default function BookFlip({ path }) {
     const [searchResults, setSearchResults] = useState([]);
     const [currentResultIndex, setCurrentResultIndex] = useState(-1);
     const [inputPage, setInputPage] = useState('');
-    const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [zoom, setZoom] = useState(1);
     const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
     const [showArrow, setShowArrow] = useState(true)
     const [pageRatio, setPageRatio] = useState(1.414);
     const [dimensions, setDimensions] = useState({ width: 450, height: 636 });
     const readerAreaRef = useRef(null);
+    
+    const isNavigatingRef = useRef(false);
+    const [progressReady, setProgressReady] = useState(false);
 
+    const {
+        initialPage,
+        isLoading: progressLoading,
+        syncProgress,
+    } = useReadingProgress({
+        pb,
+        userId,
+        bookId,
+        currentPage: currentPage + 1,
+        totalPages: numPages,
+        enabled: !!userId && !!bookId,
+        readyToSave: progressReady,
+        isNavigatingRef,
+    });
+    
+    useEffect(() => {
+        if (!numPages || progressLoading) return;
+
+        const page = Math.max(1, Math.min(initialPage, numPages));
+
+        setCurrentPage(page - 1);
+        setProgressReady(true);
+    }, [numPages, initialPage, progressLoading]);
+    
     const onFlip = useCallback((e) => {
         const pageIndex = e?.data;
         setCurrentPage((prev) => {
@@ -44,7 +72,6 @@ export default function BookFlip({ path }) {
             return pageIndex;
         });
     }, []);
-
     
     useEffect(() => {
         const container = readerAreaRef.current;
@@ -148,7 +175,7 @@ export default function BookFlip({ path }) {
                         onLoadSuccess={async (pdf) => {
                             setNumPages(pdf.numPages);
                             setPdfDocument(pdf);
-                            setCurrentPage(0);
+                            // setCurrentPage(0);
                             textCacheRef.current.clear();
 
                             const page = await pdf.getPage(1);
@@ -159,7 +186,7 @@ export default function BookFlip({ path }) {
                         options={documentOptions}
                         className="flex justify-center items-center"
                         >
-                            {numPages > 0 && (
+                            {numPages > 0 && progressReady && (
                                 <div className="flex justify-center items-center transition-transform duration-300">
                                     <div
                                     className="flex shrink-0 items-start justify-center"

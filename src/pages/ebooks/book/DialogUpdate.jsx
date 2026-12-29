@@ -23,16 +23,6 @@ export default function DialogUpdate({
     setOpenDialogUpdate,
     setOpenDetail
 }){
-    const [showInput, setShowInput] = useState({
-        title: false,
-        author: false,
-        poster: false,
-        book: false,
-        category: false,
-        bookType: false,
-        stock: false,
-        supplier: false
-    })
     const [bookType, setBookType] = useState('digital')
     const theme = localStorage.getItem('theme')
 
@@ -63,109 +53,75 @@ export default function DialogUpdate({
     }, [openToggle]);
 
     const handleSetOpenToggle = () => {
-        setShowInput({
-            title: false,
-            author: false,
-            poster: false,
-            book: false,
-            category: false,
-            bookType: false,
-            stock: false,
-            supplier: false
-        })
         setOpenToggle()
     }
 
     const handleUpdate = async (e, id) => {
         e.preventDefault();
-        const allInputData = new FormData(e.target);
-        const data = Object.fromEntries(allInputData.entries());
+        const formData = new FormData(e.target);
+        const rawData = Object.fromEntries(formData.entries());
 
-        // 1. AMBIL DATA LAMA dari openToggle (Pastikan formatnya ID String Murni)
-        const oldSupplierId = openToggle?.data?.supplier || ""; 
+        const oldData = openToggle?.data || {};
+        const oldSupplierId = oldData.supplier || "";
+        const oldCategories = Array.isArray(oldData.category) 
+            ? oldData.category 
+            : (oldData.category ? [oldData.category] : []);
+        const oldMainCategoryId = oldCategories[0] || "";
+        const oldKodeBuku = oldData.kode_buku || "";
+
+        const supplierId = formData.get('supplier') || "";
+        const isDigital = rawData.bookType === 'digital';
         
-        // Ambil ID kategori lama (handle multiple relation array atau string tunggal)
-        let oldCategoryId = "";
-        if (openToggle?.data?.category) {
-            if (Array.isArray(openToggle?.data?.category)) {
-                oldCategoryId = openToggle.data.category[0] || "";
+        let newCategories = [];
+        let mainCategoryId = "";
+        let mainCategoryKode = "";
+
+        if (isDigital) {
+            if (selectedCategories.length > 0) {
+                newCategories = selectedCategories.map(item => item.id);
+                mainCategoryId = selectedCategories[0]?.id || "";
+                mainCategoryKode = selectedCategories[0]?.kode || "";
             } else {
-                oldCategoryId = openToggle.data.category;
-            }
-        }
-        
-        const oldKodeBuku = openToggle?.data?.kode_buku || "";
-
-        // 2. AMBIL DATA BARU DARI FORM
-        const categoryIdFromForm = allInputData.get('category') || "";
-        const supplierIdFromForm = allInputData.get('supplier') || "";
-
-        // Set data default untuk supplier ke payload
-        data.supplier = supplierIdFromForm;
-
-        // 3. LOGIKA DETEKSI PERUBAHAN & GENERATE KODE BUKU
-        if (data?.bookType === 'digital') {
-            if (selectedCategories.length === 0) {
-                // Jika user tidak memilih checkbox baru, gunakan data lama
-                data.category = Array.isArray(openToggle?.data?.category) 
-                    ? openToggle?.data?.category 
-                    : [oldCategoryId].filter(Boolean);
-                data.kode_buku = oldKodeBuku;
-            } else {
-                const oldCategoryArray = Array.isArray(openToggle?.data?.category) 
-                    ? openToggle?.data?.category 
-                    : (openToggle?.data?.category ? [openToggle?.data?.category] : []);
-
-                // Ambil item pertama dari array kategori lama sebagai ID string murni untuk pembanding
-                const oldSingleCategoryId = oldCategoryArray[0] || ""; 
-
-                // Ambil ID dan Kode dari checkbox digital pertama (Kategori Utama)
-                const kategoriUtamaId = selectedCategories[0]?.id || "";
-                const kategoriUtamaKode = selectedCategories[0]?.kode || "";
-                
-                data.category = selectedCategories.map(item => item.id);
-
-                // Cek perubahan data digital
-                const isCategoryChanged = kategoriUtamaId !== oldSingleCategoryId;
-                const isSupplierChanged = supplierIdFromForm !== oldSupplierId;
-
-                if (isCategoryChanged || isSupplierChanged) {
-                    // Mencari data kode dari state array `suppliers`
-                    const targetSupplier = supplier?.find(sup => sup.id === supplierIdFromForm);
-                    const supplierKode = targetSupplier?.kode || openToggle?.data?.expand?.supplier?.kode || "";
-                    
-                    // Generate ulang kode buku karena ada perubahan data nyata
-                    data.kode_buku = await generateKodeBuku(kategoriUtamaKode, supplierKode);
-                } else {
-                    // Pertahankan jika data sama
-                    data.kode_buku = oldKodeBuku;
-                }
+                newCategories = oldCategories;
+                mainCategoryId = oldMainCategoryId;
             }
         } else {
-            // Logika untuk Buku Fisik (Dropdown tunggal)
-            data.category = categoryIdFromForm ? [categoryIdFromForm] : [];
-
-            // Cek perubahan data fisik (String vs String)
-            const isCategoryChanged = categoryIdFromForm !== oldCategoryId;
-            const isSupplierChanged = supplierIdFromForm !== oldSupplierId;
-
-            if (isCategoryChanged || isSupplierChanged) {
-                const targetCategory = categories?.find(cat => cat.id === categoryIdFromForm);
-                // Mencari data dari tabel/state array `suppliers`
-                const targetSupplier = supplier?.find(sup => sup.id === supplierIdFromForm);
-
-                const categoryKode = targetCategory?.kode || "";
-                const supplierKode = targetSupplier?.kode || openToggle?.data?.expand?.supplier?.kode || "";
-
-                data.kode_buku = await generateKodeBuku(categoryKode, supplierKode);
-            } else {
-                // JIKA SAMA, PERTAHANKAN KODE LAMA (Counter tidak akan meloncat naik)
-                data.kode_buku = oldKodeBuku;
-            }
+            const formCatId = formData.get('category') || "";
+            newCategories = formCatId ? [formCatId] : [];
+            mainCategoryId = formCatId;
+            mainCategoryKode = categories?.find(cat => cat.id === formCatId)?.kode || "";
         }
 
-        // 4. SANITASI PAYLOAD UNTUK POCKETBASE
-        // 5. PROSES UPDATE KE SERVER
+        const isCategoryChanged = mainCategoryId !== oldMainCategoryId;
+        const isSupplierChanged = supplierId !== oldSupplierId;
+        let kodeBuku = oldKodeBuku;
+
+        if ((isCategoryChanged || isSupplierChanged) && mainCategoryKode) {
+            const supplierKode = supplier?.find(sup => sup.id === supplierId)?.kode 
+                || oldData.expand?.supplier?.kode 
+                || "";
+            kodeBuku = await generateKodeBuku(mainCategoryKode, supplierKode);
+        }
+
+        const combinedData = {
+            ...rawData,
+            supplier: supplierId,
+            category: newCategories,
+            kode_buku: kodeBuku,
+        };
+
+        const payload = Object.fromEntries(
+            Object.entries(combinedData).filter(([_, value]) => {
+                if (value === null || value === undefined) return false;
+                if (typeof value === "string" && value.trim() === "") return false;
+                if (Array.isArray(value) && value.length === 0) return false;
+                // Buang input file jika user tidak memilih file baru (size 0)
+                if (value instanceof File && value.size === 0) return false; 
+                
+                return true;
+            })
+        );
+
         Swal.fire({
             title: 'Mohon Tunggu',
             text: 'Sedang memperbaharui data...',
@@ -174,7 +130,7 @@ export default function DialogUpdate({
         });
 
         try {
-            await pb.collection(tb).update(id, data);
+            await pb.collection(tb).update(id, payload);
             await Swal.fire({ icon: 'success', title: 'Berhasil!', text: 'Data telah diperbaharui.', timer: 1500, showConfirmButton: false });
             
             e.target.reset();
@@ -187,10 +143,14 @@ export default function DialogUpdate({
             if (import.meta.env.DEV) {
                 console.error("Error Detail PocketBase:", error?.data);
             }
-            Swal.fire({ icon: 'error', title: 'Gagal Memperbaharui', text: error.message || 'Terjadi kesalahan' });
+            Swal.fire({ 
+                icon: 'error', 
+                title: 'Gagal Memperbaharui', 
+                text: error.message || 'Terjadi kesalahan' 
+            });
         }
     };
-
+    
     const posterUrl = pb.files.getURL(openToggle.data, openToggle.data.poster)
     const bookUrl = pb.files.getURL(openToggle.data, openToggle.data.pdfFile)
     return (
@@ -216,16 +176,7 @@ export default function DialogUpdate({
                     scrollbarGutter: 'stable'
                 }}>
                     <form onSubmit={(e) => handleUpdate(e, openToggle?.data?.id)} method="post" className="flex flex-col gap-4">
-                    {/* bookType */}
                     <div className="flex flex-col gap-2">
-                        <button 
-                        type="button"
-                        className={`btn btn-sm ${showInput?.bookType ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
-                        onClick={() => setShowInput((p) => ({...p, bookType: !showInput?.bookType}))}
-                        >
-                        <span>{showInput?.bookType ? 'Cancel' : 'Set Tipe Buku'}</span>
-                        </button>
-                        {showInput?.bookType && (
                         <div className="flex flex-col gap-1.5">
                             <label className="label cursor-pointer justify-start gap-2 p-1 rounded transition-colors">
                                 <span className="text-sm font-medium text-base-content/80">Book Type</span>
@@ -238,18 +189,8 @@ export default function DialogUpdate({
                                 <option value="nonAcademic">Non Academic</option>
                             </select>
                         </div>
-                        )}
                     </div>
-                    {/* title */}
                     <div className="flex flex-col gap-2">
-                        <button 
-                        type="button"
-                        className={`btn btn-sm ${showInput?.title ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
-                        onClick={() => setShowInput((p) => ({...p, title: !showInput?.title}))}
-                        >
-                        <span>{showInput?.title ? 'Cancel' : 'Set Title'}</span>
-                        </button>
-                        {showInput?.title && (
                         <div className="flex flex-col gap-1.5">
                             <label htmlFor="title" className="text-sm font-medium text-base-content/80">
                             Title<span className="text-error ml-0.5">*</span>
@@ -264,18 +205,8 @@ export default function DialogUpdate({
                             className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                             />
                         </div>
-                        )}
                     </div>
-                    {/* author */}
                     <div className="flex flex-col gap-2">
-                        <button 
-                        type="button"
-                        className={`btn btn-sm ${showInput?.author ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
-                        onClick={() => setShowInput((p) => ({...p, author: !showInput?.author}))}
-                        >
-                        <span>{showInput?.author ? 'Cancel' : 'Set Author'}</span>
-                        </button>
-                        {showInput?.author && (
                         <div className="flex flex-col gap-1.5">
                             <label htmlFor="author" className="text-sm font-medium text-base-content/80">
                             Author
@@ -289,18 +220,8 @@ export default function DialogUpdate({
                             className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                             />
                         </div>
-                        )}
                     </div>
-                    {/* poster */}
                     <div className="flex flex-col gap-2">
-                        <button 
-                        type="button"
-                        className={`btn btn-sm ${showInput?.poster ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
-                        onClick={() => setShowInput((p) => ({...p, poster: !showInput?.poster}))}
-                        >
-                        <span>{showInput?.poster ? 'Cancel' : 'Set Poster'}</span>
-                        </button>
-                        {showInput?.poster && (
                         <div className="flex flex-col gap-1.5">
                             <label htmlFor="poster" className="text-sm font-medium text-base-content/80">
                             Poster
@@ -320,19 +241,9 @@ export default function DialogUpdate({
                             )}
                             </div>
                         </div>
-                        )}
                     </div>
-                    {/* book */}
                     { bookType === 'digital' && (
                         <div className="flex flex-col gap-2">
-                            <button 
-                            type="button"
-                            className={`btn btn-sm ${showInput?.book ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
-                            onClick={() => setShowInput((p) => ({...p, book: !showInput?.book}))}
-                            >
-                            <span>{showInput?.book ? 'Cancel' : 'Set Buku'}</span>
-                            </button>
-                            {showInput?.book && (
                             <div className="flex flex-col gap-1.5">
                                 <label htmlFor="pdfFile" className="text-sm font-medium text-base-content/80">
                                 Book (PDF)
@@ -356,20 +267,9 @@ export default function DialogUpdate({
                                 )}
                                 </div>
                             </div>
-                            )}
                         </div>
                     ) }
-                    {/* category */}
                     <div className="flex flex-col gap-2">
-                        <button 
-                        type="button"
-                        className={`btn btn-sm ${showInput?.category ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
-                        onClick={() => setShowInput((p) => ({...p, category: !showInput?.category}))}
-                        >
-                        <span>{showInput?.category ? 'Cancel' : 'Set Category'}</span>
-                        </button>
-                        {showInput?.category && (
-                        <> 
                         { bookType === 'digital' ? (
                         <div className="flex flex-col gap-1.5">
                             <span className="text-sm font-medium text-base-content/80">Categories</span>
@@ -407,20 +307,9 @@ export default function DialogUpdate({
                             </select>
                         </div>
                         ) }
-                        </>
-                        )}
                     </div>
-                    {/* stock */}
                     { bookType !== 'digital' && (
                         <div className="flex flex-col gap-2">
-                            <button 
-                            type="button"
-                            className={`btn btn-sm ${showInput?.stock ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
-                            onClick={() => setShowInput((p) => ({...p, stock: !showInput?.stock}))}
-                            >
-                            <span>{showInput?.stock ? 'Cancel' : 'Set Stock'}</span>
-                            </button>
-                            {showInput?.stock && (
                             <div className="flex flex-col gap-1.5">
                                 <label htmlFor="stock" className="label cursor-pointer justify-start gap-2 p-1 rounded transition-colors">
                                 stock<span className="text-error ml-0.5">*</span>
@@ -429,19 +318,9 @@ export default function DialogUpdate({
                                 className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                                 />
                             </div>
-                            )}
                         </div>
                     )}
-                    {/* supplier */}
                     <div className="flex flex-col gap-2">
-                        <button 
-                            type="button"
-                            className={`btn btn-sm ${showInput?.supplier ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
-                            onClick={() => setShowInput((p) => ({...p, supplier: !showInput?.supplier}))}
-                        >
-                            <span>{showInput?.supplier ? 'Cancel' : 'Set Supplier'}</span>
-                        </button>
-                        {showInput?.supplier && (
                             <div className="flex flex-col gap-1.5">
                                 <label className="label cursor-pointer justify-start gap-2 p-1 rounded transition-colors">
                                     <span className="text-sm font-medium text-base-content/80">Supplier</span>
@@ -463,7 +342,6 @@ export default function DialogUpdate({
                                     )) }
                                 </select>
                             </div>
-                        )}
                     </div>
                     <button 
                         type="submit" 

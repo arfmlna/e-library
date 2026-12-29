@@ -32,6 +32,8 @@ const BooksControl = lazy(() => import('@/pages/ebooks/book/BooksControl'))
 const ArticleDetail = lazy(() => import('@/pages/informationboard/ArticleDetail'))
 const Reader = lazy(() => import('@/components/bookReader/Reader'))
 const BookListRequest = lazy(() => import('@/pages/pengajuan/BookListRequest'))
+const ControlTeachers = lazy(() => import('@/pages/manage/ControlTeachers'))
+const TopDigitalBook = lazy(() => import('@/pages/discovery/TopDigitalBook'))
 
 export const pathElementForAdmin = [
     { path: '*', element: NotFound },
@@ -48,6 +50,7 @@ export const pathElementForAdmin = [
     { path: '/dashboard', element: Dashboard },
     { path: '/list-siswa', element: ControlStudents },
     { path: '/list-petugas', element: ControlManagers },
+    { path: '/list-guru', element: ControlTeachers },
     { path: '/kategori', element: Category },
     { path: '/list-all', element: ControlAll },
     { path: '/e-books', element: BooksControl },
@@ -57,6 +60,7 @@ export const pathElementForAdmin = [
     { path: '/top-book', element: TopBooksReport },
     { path: '/top-member', element: TopMembersReport },
     { path: '/genre-report', element: GenreReport },
+    { path: '/top-digital-book', element: TopDigitalBook },
     { path: '/supplier', element: Supplier },
     { path: '/lib-agendas', element: Agendas },
     { path: '/article-controls', element: ArticlesControls },

@@ -153,6 +153,7 @@ export default function Profile() {
                                         // Ditambahkan optional chaining (?.) agar tidak crash saat data loading
                                         myData?.role === 'edmin' ? "Administator" : 
                                         myData?.role === "petugas" ? "Pustakawan" : 
+                                        myData?.role === "teacher" ? "Guru" : 
                                         "Murid"
                                     }
                                 </div>

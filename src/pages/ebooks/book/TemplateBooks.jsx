@@ -255,22 +255,18 @@ export default function TemplateControl({
                     >
                         <BookPlus  />
                     </button>
-                    { role === 'edmin' && (
-                        <>
-                            <button 
-                                className='px-4 py-2 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
-                                onClick={() => handleDelete()}
-                            >
-                                <BookMinus />
-                            </button>
-                            <button 
-                                className='px-4 py-2 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
-                                onClick={() => setShow(true)}
-                            >
-                                <CloudUpload />
-                            </button>
-                        </>
-                    )}
+                    <button 
+                        className='px-4 py-2 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
+                        onClick={() => setShow(true)}
+                        >
+                        <CloudUpload />
+                    </button>
+                    <button 
+                        className='px-4 py-2 rounded-sm border-2 border-black text-black dark:border-white dark:text-white' 
+                        onClick={() => handleDelete()}
+                    >
+                        <BookMinus />
+                    </button>
                 </div>
                 { fullData?.items?.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-20 text-gray-500">
@@ -284,13 +280,11 @@ export default function TemplateControl({
                         <table className="hidden md:table shadow-md">
                         <thead>
                             <tr>
-                                { role === 'edmin' && (
-                                    <th>
-                                        <label>
-                                        <input type="checkbox" className="checkbox" onChange={handleCheckAll} checked={selectedIds?.length === fullData?.items?.length && fullData?.items?.length > 0} />
-                                        </label>
-                                    </th>
-                                )}
+                                <th>
+                                    <label>
+                                    <input type="checkbox" className="checkbox" onChange={handleCheckAll} checked={selectedIds?.length === fullData?.items?.length && fullData?.items?.length > 0} />
+                                    </label>
+                                </th>
                                 <th>book</th>
                                 <th>file</th>
                                 <th>publish</th>
@@ -304,13 +298,11 @@ export default function TemplateControl({
                                 const poster = pb.files.getURL(data, data?.poster)
                             return (
                                 <tr key={data.id}>
-                                    { role === 'edmin' && (
-                                        <th>
-                                            <label>
-                                            <input type="checkbox" className="checkbox" checked={selectedIds.includes(data.id)} onChange={() => handleCheckItem(data.id)} />
-                                            </label>
-                                        </th>
-                                    )}
+                                    <th>
+                                        <label>
+                                        <input type="checkbox" className="checkbox" checked={selectedIds.includes(data.id)} onChange={() => handleCheckItem(data.id)} />
+                                        </label>
+                                    </th>
                                     <td className='w-72'>
                                         <div className="flex items-center gap-3">
                                             <div className="avatar outline-2 rounded-2xl">
@@ -379,13 +371,11 @@ export default function TemplateControl({
                         <table className="table md:hidden shadow-md">
                         <thead>
                             <tr>
-                                { role === 'edmin' && (
-                                    <th>
-                                        <label>
-                                        <input type="checkbox" className="checkbox" onChange={handleCheckAll} checked={selectedIds?.length === fullData?.items?.length && fullData?.items?.length > 0} />
-                                        </label>
-                                    </th>
-                                )}
+                                <th>
+                                    <label>
+                                    <input type="checkbox" className="checkbox" onChange={handleCheckAll} checked={selectedIds?.length === fullData?.items?.length && fullData?.items?.length > 0} />
+                                    </label>
+                                </th>
                                 <th>Name</th>
                                 <th></th>
                             </tr>
@@ -395,13 +385,11 @@ export default function TemplateControl({
                             const posterUrl = pb.files.getURL(data, data.poster)
                             return (
                                 <tr key={data.id}>
-                                    { role === 'edmin' && (
-                                        <th>
-                                            <label>
-                                            <input type="checkbox" className="checkbox" checked={selectedIds.includes(data.id)} onChange={() => handleCheckItem(data.id)} />
-                                            </label>
-                                        </th>
-                                    )}
+                                    <th>
+                                        <label>
+                                        <input type="checkbox" className="checkbox" checked={selectedIds.includes(data.id)} onChange={() => handleCheckItem(data.id)} />
+                                        </label>
+                                    </th>
                                     <td>
                                         <div className="flex items-center gap-3">
                                             <div className="avatar flex flex-col items-center">

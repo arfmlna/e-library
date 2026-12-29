@@ -11,12 +11,16 @@ export default function BooksControl() {
     const [page, setPage] = useState(1)
 
     const [searchTerm] = useDebounce(searchItem, 500)
-    const role = pb.authStore.record.role
+    const record = pb.authStore.record
 
     const { data: fullData, refetch: refreshData } = useQuery({
         queryKey: ['books', searchTerm, page, bookType], 
         queryFn: async () => {
             const conditions = [];
+
+            if (record.role === 'teacher') {
+                conditions.push(pb.filter("uploader = {:uploader}", { uploader: record.id }))
+            }
 
             if (bookType) {
                 conditions.push(pb.filter("bookType = {:type}", { type: bookType }))
@@ -53,7 +57,7 @@ export default function BooksControl() {
             setPage={setPage} 
             searchTerm={searchTerm} 
             setBookType={setBookType}
-            role={role}
+            role={record.role}
             />
         </>
     )

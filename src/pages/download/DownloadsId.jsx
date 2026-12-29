@@ -1,7 +1,7 @@
 import { getOfflineBookById } from '@/constants/globals'
 import { pb } from '@/utils/pocketbase'
 import { useQuery } from '@tanstack/react-query'
-import React, { lazy } from 'react'
+import React, { lazy, Suspense } from 'react'
 import { useParams } from 'react-router-dom'
 
 const BookFlip = lazy(() => import('@/components/bookFlip/BookFlip'))
@@ -13,26 +13,6 @@ export default function DownloadsId() {
     const { downloadId } = useParams()
     const userId = pb.authStore.record.id
     
-    const width = 500
-
-    const config = {
-        minWidth: width,
-        minHeight: width * 1.414,
-        drawShadow: true,
-        size: 'stretch',
-        flipTime: 1000,
-        usePortrait: false,
-        startIndex: 1,
-        autoSize: true,
-        maxShadowOpacity: 2,
-        showCover: true,
-        mobileScrollSupport: true,
-        swipeDistance: 30,
-        clickEventForward: true,
-        useMouseEvent: true,
-        renderOnlyPageLengthChange: true
-    }
-
     const { data: offlineBook, isLoading, refetch, error } = useQuery({
         queryKey: ['offlineBook', downloadId],
         queryFn: async () => {
@@ -50,25 +30,31 @@ export default function DownloadsId() {
 
     return (
         <div className='w-full h-full flex flex-col'>
-            <div className="min-h-screen">
-                { isLoading ? (
+            <Suspense fallback={
+                <div className='min-h-screen w-full flex justify-center items-center'>
+                    <p className='text-center font-bold text-4xl'>Loading...</p>
+                </div>
+            }>
+                <div className="min-h-screen">
+                    { isLoading ? (
+                            <div className="max-w-2xl mx-auto flex items-center h-screen">
+                                <Loading />
+                            </div>
+                        ) : error ? (
                         <div className="max-w-2xl mx-auto flex items-center h-screen">
-                            <Loading />
+                            <Error refetch={refetch} variant='card' />
                         </div>
-                    ) : error ? (
-                    <div className="max-w-2xl mx-auto flex items-center h-screen">
-                        <Error refetch={refetch} variant='card' />
-                    </div>
-                ) : 
-                    !pdfUrl ? (
-                        <div className="max-w-2xl mx-auto flex items-center h-screen">
-                            <NotFound />
-                        </div>
-                    ) : (
-                        <BookFlip path={pdfUrl} options={config} />
-                    )
-                }
-            </div>
+                    ) : 
+                        !pdfUrl ? (
+                            <div className="max-w-2xl mx-auto flex items-center h-screen">
+                                <NotFound />
+                            </div>
+                        ) : (
+                            <BookFlip path={pdfUrl} pb={pb} userId={userId} bookId={downloadId} />
+                        )
+                    }
+                </div>
+            </Suspense>
         </div>
     )
 }

@@ -41,16 +41,15 @@ export default function DialogUpdate({title, openToggle, setOpenToggle, handleUp
                 </DialogHeader>
                 <div className="overflow-hidden pr-1">
                     <form onSubmit={(e) => handleUpdate(e, openToggle?.data?.id)} method="post" className="flex flex-col gap-4">
-                    {/* title */}
                     <div className="flex flex-col gap-2">
-                        <button 
+                        {/* <button 
                         type="button"
                         className={`btn btn-sm ${showInput?.title ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                         onClick={() => setShowInput((p) => ({...p, title: !showInput?.title}))}
                         >
                         <span>{showInput?.title ? 'Cancel' : 'Set Title'}</span>
                         </button>
-                        {showInput?.title && (
+                        {showInput?.title && ( */}
                         <div className="flex flex-col gap-1.5">
                             <label htmlFor="supplier" className="text-sm font-medium text-base-content/80">
                             Title<span className="text-error ml-0.5">*</span>
@@ -65,18 +64,17 @@ export default function DialogUpdate({title, openToggle, setOpenToggle, handleUp
                             className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                             />
                         </div>
-                        )}
+                        {/* )} */}
                     </div>
-                    {/* eventDate */}
                     <div className="flex flex-col gap-2">
-                        <button 
+                        {/* <button 
                         type="button"
                         className={`btn btn-sm ${showInput?.eventDate ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                         onClick={() => setShowInput((p) => ({...p, eventDate: !showInput?.eventDate}))}
                         >
                         <span>{showInput?.eventDate ? 'Cancel' : 'Set Event Date'}</span>
                         </button>
-                        {showInput?.eventDate && (
+                        {showInput?.eventDate && ( */}
                         <div className="flex flex-col gap-1.5">
                             <label htmlFor="supplier" className="text-sm font-medium text-base-content/80">
                             Event Date<span className="text-error ml-0.5">*</span>
@@ -92,18 +90,17 @@ export default function DialogUpdate({title, openToggle, setOpenToggle, handleUp
                             onFocus={(e) => e.target.showPicker()}
                             />
                         </div>
-                        )}
+                        {/* )} */}
                     </div>
-                    {/* location */}
                     <div className="flex flex-col gap-2">
-                        <button 
+                        {/* <button 
                         type="button"
                         className={`btn btn-sm ${showInput?.location ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                         onClick={() => setShowInput((p) => ({...p, location: !showInput?.location}))}
                         >
                         <span>{showInput?.location ? 'Cancel' : 'Set Location'}</span>
                         </button>
-                        {showInput?.location && (
+                        {showInput?.location && ( */}
                         <div className="flex flex-col gap-1.5">
                             <label htmlFor="supplier" className="text-sm font-medium text-base-content/80">
                             Location<span className="text-error ml-0.5">*</span>
@@ -118,18 +115,17 @@ export default function DialogUpdate({title, openToggle, setOpenToggle, handleUp
                             className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                             />
                         </div>
-                        )}
+                        {/* )} */}
                     </div>
-                    {/* theme */}
                     <div className="flex flex-col gap-2">
-                        <button 
+                        {/* <button 
                         type="button"
                         className={`btn btn-sm ${showInput?.theme ? 'btn-active' : 'btn-outline'} w-full justify-start gap-2`}
                         onClick={() => setShowInput((p) => ({...p, theme: !showInput?.theme}))}
                         >
                         <span>{showInput?.theme ? 'Cancel' : 'Set Theme'}</span>
                         </button>
-                        {showInput?.theme && (
+                        {showInput?.theme && ( */}
                         <select
                         name="theme" 
                         id="theme" 
@@ -137,12 +133,12 @@ export default function DialogUpdate({title, openToggle, setOpenToggle, handleUp
                         defaultValue={openToggle?.data?.theme}
                         className="w-full h-10 px-3 rounded-sm text-sm border-2 border-black dark:border-white placeholder:text-black dark:placeholder:text-white focus:outline-none focus:border-[3px]"
                         >
-                            <option className='bg-blue-500 text-white py-1 px-2' value="blue">Blue</option>
-                            <option className='bg-purple-500 text-white py-1 px-2' value="purple">Purple</option>
-                            <option className='bg-green-500 text-white py-1 px-2' value="green">Green</option>
-                            <option className='bg-yellow-500 text-gray-800 py-1 px-2' value="yellow">Yellow</option>
+                            <option className='py-1 px-2' value="blue">Blue</option>
+                            <option className='py-1 px-2' value="purple">Purple</option>
+                            <option className='py-1 px-2' value="green">Green</option>
+                            <option className='py-1 px-2' value="yellow">Yellow</option>
                         </select>
-                        )}
+                        {/* )} */}
                     </div>
                     <button 
                         type="submit" 

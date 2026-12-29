@@ -23,7 +23,6 @@ export default function AdminNav({
         setOpenSubMenu(openSubMenu === index ? null : index);
         setHoverNav(true);
     };
-
     return (
         <>
             <div className="hidden md:block">
@@ -84,8 +83,10 @@ export default function AdminNav({
                 >
                     <div className={`h-12 flex items-center justify-center font-bold text-xl tracking-wider ${hoverNav && 'border-none'} p-2 rounded-md border-2 text-black dark:text-white`}>
                         { role === "edmin" ? 
-                            hoverNav ? "ADMIN DASHBOARD" : "AD" :
-                            hoverNav ? "PETUGAS DASHBOARD" : "PD"
+                            hoverNav ? "DASHBOARD ADMIN" : "DA" 
+                        : role === "petugas" ?
+                            hoverNav ? "DASHBOARD PETUGAS" : "DP"
+                        :   hoverNav ? "DASHBOARD GURU" : "DG"
                         }
                     </div>
 
