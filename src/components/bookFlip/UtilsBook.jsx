@@ -50,13 +50,18 @@ export const handleResizeBook = (
     });
 };
 
-export const flipBookSettings = (dimensions, isMobile) => ({
-    size: "fixed",
-    usePortrait: isMobile,
-    width: Math.round(dimensions.width),
-    height: Math.round(dimensions.height),
-    minWidth: Math.round(dimensions.width),
-    maxWidth: Math.round(dimensions.width),
-    minHeight: Math.round(dimensions.height),
-    maxHeight: Math.round(dimensions.height)
-});
+export const flipBookSettings = (dimensions, isMobile) => {
+    const width = Math.max(100, Math.round(dimensions.width || 450));
+    const height = Math.max(100, Math.round(dimensions.height || 636));
+    
+    return {
+        size: "fixed",
+        usePortrait: isMobile,
+        width,
+        height,
+        minWidth: width,
+        maxWidth: width,
+        minHeight: height,
+        maxHeight: height
+    };
+}

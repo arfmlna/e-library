@@ -20,15 +20,15 @@ export default function BookReader({
     isReady,
     isNavigatingRef,
     visibleRange,
-    setVisibleRange
+    setVisibleRange,
+    dynamicScale,
+    pageHeight,
+    pageStep,
+    pageRatio,
+    setPageRatio,
+    isMobile,
+    setIsMobile
 }) {
-    const [pageRatio, setPageRatio] = useState(1.414);
-    const [isMobile, setIsMobile] = useState(false);
-
-    const dynamicScale = Math.max(0.5, isMobile ? zoom - 0.4 : zoom);
-    const pageHeight = pageWidth * pageRatio;
-    const pageStep = pageHeight * dynamicScale;
-
     const memoizedRegex = useMemo(() => {
         if (!searchQuery?.trim()) return null;
         const escaped = searchQuery.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -163,7 +163,7 @@ export default function BookReader({
                                 ref={el => { pageRefs.current[pageNum - 1] = el; }}
                                 data-page-number={pageNum}
                                 style={{
-                                    minHeight: pageStep,
+                                    height: pageStep,
                                     width: '100%',
                                     flexShrink: 0
                                 }}

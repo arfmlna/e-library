@@ -25,7 +25,8 @@ export default function SideBarControls({
     setZoom,
     textCacheRef,
     showArrow,
-    setShowArrow
+    setShowArrow,
+    syncProgress
 }) {
 
     const navigate = useNavigate();
@@ -74,7 +75,10 @@ export default function SideBarControls({
                 <div className="flex justify-between w-full items-center mb-5">
                     <button
                     className="px-2 py-1 btn btn-sm btn-outline justify-start"
-                    onClick={() => navigate(-1)}
+                    onClick={async () => {
+                        await syncProgress()
+                        navigate(-1)
+                    }}
                     >
                         <ArrowLeft
                         size={16}

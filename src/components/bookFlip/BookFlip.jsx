@@ -42,6 +42,7 @@ export default function BookFlip({ path, pb, userId, bookId }) {
     const {
         initialPage,
         isLoading: progressLoading,
+        isFetching: progressFetching,
         syncProgress,
     } = useReadingProgress({
         pb,
@@ -55,13 +56,13 @@ export default function BookFlip({ path, pb, userId, bookId }) {
     });
     
     useEffect(() => {
-        if (!numPages || progressLoading) return;
+        if (!numPages || progressLoading || progressFetching) return;
 
         const page = Math.max(1, Math.min(initialPage, numPages));
 
         setCurrentPage(page - 1);
         setProgressReady(true);
-    }, [numPages, initialPage, progressLoading]);
+    }, [numPages, initialPage, progressLoading, progressFetching]);
     
     const onFlip = useCallback((e) => {
         const pageIndex = e?.data;
@@ -83,12 +84,17 @@ export default function BookFlip({ path, pb, userId, bookId }) {
 
             setIsMobile(mobile);
 
-            const availableWidth = Math.max(0, width - (mobile ? 16 : 32));
-            const availableHeight = Math.max(0, height - 32);
+            if (width <= 0 || height <= 32) return;
+
+            const availableWidth = width - (mobile ? 16 : 32);
+            const availableHeight = height - 32;
+
             const pageWidth = Math.min(
                 mobile ? availableWidth : availableWidth / 2,
                 availableHeight / pageRatio
             );
+
+            if (!Number.isFinite(pageWidth) || pageWidth <= 0) return;
 
             const next = {
                 width: Math.floor(pageWidth),
@@ -145,6 +151,7 @@ export default function BookFlip({ path, pb, userId, bookId }) {
                 textCacheRef={textCacheRef}
                 showArrow={showArrow}
                 setShowArrow={setShowArrow}
+                syncProgress={syncProgress}
                 />
                 <button onClick={() => setIsSidebarOpen(!isSidebarOpen)}
                 className={`hidden md:flex fixed z-50 top-1/2 -translate-y-1/2 bg-white dark:bg-slate-800 border border-black dark:border-white p-2 rounded-full shadow-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-all duration-300
@@ -186,7 +193,7 @@ export default function BookFlip({ path, pb, userId, bookId }) {
                         options={documentOptions}
                         className="flex justify-center items-center"
                         >
-                            {numPages > 0 && progressReady && (
+                            {numPages > 0 && progressReady && dimensions.width > 0 && dimensions.height > 0 && (
                                 <div className="flex justify-center items-center transition-transform duration-300">
                                     <div
                                     className="flex shrink-0 items-start justify-center"

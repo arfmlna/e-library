@@ -20,7 +20,7 @@ export function useReadingProgress({
     const dirty = useRef(false);
     const syncing = useRef(false);
 
-    const { data: initialPage = 1, isLoading } = useQuery({
+    const { data: initialPage = 1, isLoading, isFetching } = useQuery({
         queryKey: ["reading-progress", userId, bookId],
 
         enabled: !!userId && !!bookId,
@@ -181,6 +181,7 @@ export function useReadingProgress({
     return {
         initialPage,
         isLoading,
+        isFetching,
         syncProgress,
     };
 }

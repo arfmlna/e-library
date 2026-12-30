@@ -25,13 +25,18 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 export default function ReaderDownload() {
     const [zoom, setZoom] = useState(1)
     const [numPages, setNumPages] = useState(null);
-    const [pageWidth, setPageWidth] = useState(window.innerWidth)
+    const [pageWidth, setPageWidth] = useState(
+        () => window.innerWidth
+    );
     const [currentPage, setCurrentPage] = useState(1);
     const [isReady, setIsReady] = useState(false); 
     const [searchQuery, setSearchQuery] = useState("");
     const [pageTexts, setPageTexts] = useState([])
     const [showTools, setShowTools] = useState(true)
     const [visibleRange, setVisibleRange] = useState({ start: 1, end: 5 })
+    
+    const [pageRatio, setPageRatio] = useState(1.414);
+    const [isMobile, setIsMobile] = useState(false);
     
     const pageRefs = useRef([]);
     const scrollContainerRef = useRef(null);
@@ -40,10 +45,13 @@ export default function ReaderDownload() {
     const [progressReady, setProgressReady] = useState(false)
     const [restorePage, setRestorePage] = useState(null)
     
+    const dynamicScale = Math.max(0.5, isMobile ? zoom - 0.4 : zoom);
+    const pageHeight = pageWidth * pageRatio;
+    const pageStep = pageHeight * dynamicScale;
     const bookSizeDefault = Number(localStorage.getItem('book-text-size') / 100)
     const { id } = useParams()
     
-    const userId = pb.authStore.record.id
+    const userId = pb.authStore.record?.id
 
     const { data: getBook, isLoading, refetch, error } = useQuery({
         queryKey: ['offlineBook', id, userId],
@@ -54,11 +62,19 @@ export default function ReaderDownload() {
                 pdfUrl: res?.pdfUrl
             }
         },
+        enabled: !!id && !!userId,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+        refetchOnMount: false,
+        staleTime: Infinity,
+        retry: false,
     })
     
     const {
         initialPage,
         isLoading: progressLoading,
+        isFetching: progressFetching,
+        syncProgress,
     } = useReadingProgress({
         pb,
         userId,
@@ -183,7 +199,7 @@ export default function ReaderDownload() {
     }, [numPages, isReady, currentPage])
     
     useEffect(() => {
-        if (progressLoading || !numPages || !isReady || progressReady) return
+        if (progressLoading || progressFetching || !numPages || !isReady || progressReady) return;
 
         const page = Math.min(initialPage || 1, numPages)
 
@@ -194,7 +210,7 @@ export default function ReaderDownload() {
             end: Math.min(numPages, page + 3)
         })
         setRestorePage(page)
-    }, [progressLoading, initialPage, numPages, isReady, progressReady])
+    }, [progressLoading, progressFetching, initialPage, numPages, isReady, progressReady])
 
     useEffect(() => {
         if (!restorePage) return
@@ -244,7 +260,8 @@ export default function ReaderDownload() {
                     currentPage={currentPage}
                     numPages={numPages}
                     showTools={showTools}
-                    setShowTools={setShowTools}>
+                    setShowTools={setShowTools}
+                    syncProgress={syncProgress}>
                         { showTools && (
                             <ToolsReader
                             currentPage={currentPage}
@@ -284,6 +301,13 @@ export default function ReaderDownload() {
                                 isNavigatingRef={isNavigatingRef}
                                 visibleRange={visibleRange}
                                 setVisibleRange={setVisibleRange}
+                                dynamicScale={dynamicScale}
+                                pageHeight={pageHeight}
+                                pageStep={pageStep}
+                                isMobile={isMobile}
+                                setIsMobile={setIsMobile}
+                                pageRatio={pageRatio}
+                                setPageRatio={setPageRatio}
                                 />
                             </Suspense>
                         </ErrorBoundary>

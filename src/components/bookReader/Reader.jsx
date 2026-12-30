@@ -56,6 +56,8 @@ export default function Reader() {
     const {
         initialPage,
         isLoading: progressLoading,
+        isFetching: progressFetching,
+        syncProgress,
     } = useReadingProgress({
         pb,
         userId,
@@ -181,7 +183,7 @@ export default function Reader() {
     }, [numPages, isReady, currentPage])
 
     useEffect(() => {
-        if (progressLoading || !numPages || !isReady || progressReady) return
+        if (progressLoading || progressFetching || !numPages || !isReady || progressReady) return;
 
         const page = Math.min(initialPage || 1, numPages)
 
@@ -192,35 +194,69 @@ export default function Reader() {
             end: Math.min(numPages, page + 3)
         })
         setRestorePage(page)
-    }, [progressLoading, initialPage, numPages, isReady, progressReady])
+    }, [progressLoading, progressFetching, initialPage, numPages, isReady, progressReady])
 
+    // useEffect(() => {
+    //     if (!restorePage) return
+
+    //     let frame
+
+    //     const restore = () => {
+    //         const pageElement = pageRefs.current[restorePage - 1]
+
+    //         if (!pageElement) {
+    //             frame = requestAnimationFrame(restore)
+    //             return
+    //         }
+
+    //         pageElement.scrollIntoView({
+    //             behavior: 'auto',
+    //             block: 'start'
+    //         })
+
+    //         isNavigatingRef.current = false
+    //         setRestorePage(null)
+    //         setProgressReady(true)
+    //     }
+
+    //     frame = requestAnimationFrame(restore)
+
+    //     return () => cancelAnimationFrame(frame)
+    // }, [restorePage, visibleRange])
+    
     useEffect(() => {
-        if (!restorePage) return
+        if (!restorePage) return;
 
-        let frame
+        let frame;
+        let cancelled = false;
 
         const restore = () => {
-            const pageElement = pageRefs.current[restorePage - 1]
+            if (cancelled) return;
+
+            const pageElement = pageRefs.current[restorePage - 1];
 
             if (!pageElement) {
-                frame = requestAnimationFrame(restore)
-                return
+                frame = requestAnimationFrame(restore);
+                return;
             }
 
             pageElement.scrollIntoView({
                 behavior: 'auto',
                 block: 'start'
-            })
+            });
 
-            isNavigatingRef.current = false
-            setRestorePage(null)
-            setProgressReady(true)
-        }
+            isNavigatingRef.current = false;
+            setRestorePage(null);
+            setProgressReady(true);
+        };
 
-        frame = requestAnimationFrame(restore)
+        frame = requestAnimationFrame(restore);
 
-        return () => cancelAnimationFrame(frame)
-    }, [restorePage, visibleRange])
+        return () => {
+            cancelled = true;
+            cancelAnimationFrame(frame);
+        };
+    }, [restorePage]);
 
     return (
         <>
@@ -242,6 +278,7 @@ export default function Reader() {
                     numPages={numPages}
                     showTools={showTools}
                     setShowTools={setShowTools}
+                    syncProgress={syncProgress}
                 >
                     {showTools && (
                         <ToolsReader

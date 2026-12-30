@@ -18,7 +18,8 @@ export default function ToolsReader({
     scrollContainerRef,
     pageTexts,
     isNavigatingRef,
-    setVisibleRange
+    setVisibleRange,
+    pageStep
 }) {
     const [searchResults, setSearchResults] = useState([])
     const [activeSearchIndex, setActiveSearchIndex] = useState(-1)
@@ -133,6 +134,8 @@ export default function ToolsReader({
             <ZoomReader
                 zoom={zoom}
                 setZoom={setZoom}
+                scrollContainerRef={scrollContainerRef}
+                pageStep={pageStep}
             />
 
             {numPages && (

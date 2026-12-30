@@ -7,7 +7,8 @@ export default function LayoutReader({
     numPages,
     children,
     showTools,
-    setShowTools
+    setShowTools,
+    syncProgress,
 }) {
     const navigate = useNavigate()
 
@@ -22,7 +23,10 @@ export default function LayoutReader({
                     <div className="fixed top-3 left-3 z-10">
                         <button 
                             className="p-2.5 border-2 border-black bg-white backdrop-blur-sm text-black text-xs shadow-lg rounded-md transition-all"
-                            onClick={() => navigate(-1)}
+                            onClick={async () => {
+                                await syncProgress()
+                                navigate(-1)}
+                            }
                         >
                             <ArrowBigLeftDash size={20} />
                         </button>

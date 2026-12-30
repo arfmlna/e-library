@@ -14,15 +14,17 @@ export default function DownloadsId() {
     const userId = pb.authStore.record.id
     
     const { data: offlineBook, isLoading, refetch, error } = useQuery({
-        queryKey: ['offlineBook', downloadId],
+        queryKey: ['offlineBook', downloadId, userId],
         queryFn: async () => {
             const res = await getOfflineBookById(downloadId, userId)
             return res
         },
-        // staleTime: Infinity,
-        // refetchOnWindowFocus: false,
-        // refetchOnMount: false,
-        // refetchOnReconnect: false,
+        enabled: !!downloadId && !!userId,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+        refetchOnMount: false,
+        staleTime: Infinity,
+        retry: false,
     })
 
     const pdfUrl = offlineBook?.pdfUrl
