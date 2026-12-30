@@ -31,6 +31,9 @@ export default function Reader() {
     const [pageTexts, setPageTexts] = useState([])
     const [showTools, setShowTools] = useState(true)
     const [visibleRange, setVisibleRange] = useState({ start: 1, end: 5 })
+    
+    const [pageRatio, setPageRatio] = useState(1.414);
+    const [isMobile, setIsMobile] = useState(false);
 
     const pageRefs = useRef([])
     const scrollContainerRef = useRef(null)
@@ -38,7 +41,10 @@ export default function Reader() {
 
     const [progressReady, setProgressReady] = useState(false)
     const [restorePage, setRestorePage] = useState(null)
-
+    
+    const dynamicScale = Math.max(0.5, isMobile ? zoom - 0.4 : zoom);
+    const pageHeight = pageWidth * pageRatio;
+    const pageStep = pageHeight * dynamicScale;
     const bookSizeDefault = Number(localStorage.getItem('book-text-size') || 100) / 100
     const { id } = useParams()
 
@@ -196,68 +202,34 @@ export default function Reader() {
         setRestorePage(page)
     }, [progressLoading, progressFetching, initialPage, numPages, isReady, progressReady])
 
-    // useEffect(() => {
-    //     if (!restorePage) return
-
-    //     let frame
-
-    //     const restore = () => {
-    //         const pageElement = pageRefs.current[restorePage - 1]
-
-    //         if (!pageElement) {
-    //             frame = requestAnimationFrame(restore)
-    //             return
-    //         }
-
-    //         pageElement.scrollIntoView({
-    //             behavior: 'auto',
-    //             block: 'start'
-    //         })
-
-    //         isNavigatingRef.current = false
-    //         setRestorePage(null)
-    //         setProgressReady(true)
-    //     }
-
-    //     frame = requestAnimationFrame(restore)
-
-    //     return () => cancelAnimationFrame(frame)
-    // }, [restorePage, visibleRange])
-    
     useEffect(() => {
-        if (!restorePage) return;
+        if (!restorePage) return
 
-        let frame;
-        let cancelled = false;
+        let frame
 
         const restore = () => {
-            if (cancelled) return;
-
-            const pageElement = pageRefs.current[restorePage - 1];
+            const pageElement = pageRefs.current[restorePage - 1]
 
             if (!pageElement) {
-                frame = requestAnimationFrame(restore);
-                return;
+                frame = requestAnimationFrame(restore)
+                return
             }
 
             pageElement.scrollIntoView({
                 behavior: 'auto',
                 block: 'start'
-            });
+            })
 
-            isNavigatingRef.current = false;
-            setRestorePage(null);
-            setProgressReady(true);
-        };
+            isNavigatingRef.current = false
+            setRestorePage(null)
+            setProgressReady(true)
+        }
 
-        frame = requestAnimationFrame(restore);
+        frame = requestAnimationFrame(restore)
 
-        return () => {
-            cancelled = true;
-            cancelAnimationFrame(frame);
-        };
-    }, [restorePage]);
-
+        return () => cancelAnimationFrame(frame)
+    }, [restorePage, visibleRange])
+    
     return (
         <>
             {isLoading ? (
@@ -322,6 +294,13 @@ export default function Reader() {
                                 isNavigatingRef={isNavigatingRef}
                                 visibleRange={visibleRange}
                                 setVisibleRange={setVisibleRange}
+                                dynamicScale={dynamicScale}
+                                pageHeight={pageHeight}
+                                pageStep={pageStep}
+                                isMobile={isMobile}
+                                setIsMobile={setIsMobile}
+                                pageRatio={pageRatio}
+                                setPageRatio={setPageRatio}  
                             />
                         </Suspense>
                     </ErrorBoundary>
